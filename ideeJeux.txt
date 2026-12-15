@@ -1,0 +1,11 @@
+_ Personnage un jeune homme qui veut devenir un chevalier (genre une quete medievale)
+_ Ambiance Europe du moyen-age (comme dans les contes de fee)
+_ Ambiance medievale et celtique
+_ Aventures :
+    |-> _ Tri simple : Dans un foret, il separe les aliments comestible et mortel (instructeur en survie)
+        _ Esquive : Dans Dangeon il esquive plusieurs fleche par un roi mechant qui veut le tuer dans un temps impartis (instructeur en esquive)
+        _ Runner : Dans un Chateau-fort, il court a travers plusieurs obstacles: pics (epine, lasers d'un sorcier) pour atteindre un points final (instructeur en alchimie et en magie)
+        
+-----------------
+_ vue que chaque jeux sont en continue l'une de l'autre, on peut mettre genre des trucs a gagner(cle, badge, ...) qu'il gagne lors de chaque epreuve
+    |-> ces derniers choses seront utilisees lors des differentes epreuves jusqu'a la fin
