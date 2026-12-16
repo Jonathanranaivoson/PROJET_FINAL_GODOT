@@ -1,0 +1,924 @@
+FOR KNIGHT
+DOCUMENT DE CONCEPTION — SYNOPSIS ET PRÉSENTATION GÉNÉRALE
+Version de travail : 3.0
+Date de révision : 15 décembre 2026
+
+======================================================================
+1. PRÉSENTATION GÉNÉRALE
+======================================================================
+
+Titre du jeu : For Knight
+
+Concept général :
+For Knight est un jeu vidéo d’aventure en 2D dans lequel le joueur
+incarne un jeune homme qui souhaite devenir chevalier. Pour obtenir ce
+titre, il doit réussir trois épreuves successives organisées dans un
+royaume médiéval fantastique.
+
+Genre et type de jeu :
+- Jeu d’aventure.
+- Jeu narratif : l’expérience est portée par une histoire, des
+  personnages, des dialogues et une progression scénarisée.
+- Jeu de défis et de mini-jeux : chacune des trois épreuves possède
+  son propre principe et ses propres mécaniques.
+- Jeu en 2D.
+- Univers médiéval fantastique inspiré des contes et des royaumes
+  européens.
+
+Style de jeu et expérience narrative :
+For Knight ne se limite pas à une succession de mini-jeux indépendants.
+Les épreuves s’inscrivent dans une histoire continue : le joueur
+découvre le royaume, rencontre le roi et les instructeurs, comprend
+pourquoi les épreuves existent, puis progresse étape par étape vers
+son objectif.
+
+La narration peut être transmise par :
+- Des scènes d’introduction et de transition.
+- Des dialogues entre le héros, le roi, les instructeurs et d’autres
+  personnages.
+- Des explications avant chaque épreuve.
+- Des réactions et commentaires après les réussites ou les échecs.
+- Des éléments de décor qui racontent visuellement le monde.
+- Une cérémonie finale qui conclut le parcours du héros.
+
+Le récit doit rester accessible et accompagner le gameplay sans
+l’interrompre inutilement. Les dialogues, leur quantité et leur mise
+en scène exacte restent à concevoir.
+
+Style visuel envisagé :
+- Pixel art rétro en 2D.
+- Inspiration des jeux d’arcade des années 1990.
+- Décors et personnages médiévaux : royaume, village, forêt, donjon,
+  château fort et château royal.
+- Éléments fantastiques intégrés à l’univers médiéval, notamment des
+  mécanismes et des pièges magiques.
+
+Technologie prévue :
+- Moteur : Godot 4 ou une version ultérieure compatible.
+- Langage : GDScript (.gd).
+
+État du document :
+Ce document rassemble les décisions validées et les éléments encore
+ouverts. Les propositions non confirmées sont clairement présentées
+comme telles. Les détails techniques de programmation seront définis
+après la validation de la conception du jeu.
+
+======================================================================
+2. SYNOPSIS
+======================================================================
+
+Dans un royaume médiéval fantastique, un jeune homme nourrit un rêve :
+devenir chevalier et mettre ses capacités au service du royaume.
+
+Le royaume est dirigé par un roi juste qui croit profondément à la
+méritocratie. Selon sa vision, la prospérité d’un royaume ne dépend pas
+uniquement de son souverain. Elle repose aussi sur les compétences,
+la valeur et le sens des responsabilités des personnes qui occupent
+les différentes fonctions de la société.
+
+Le royaume a besoin d’un bon roi pour gouverner, de marchands capables
+de faire fonctionner l’économie, d’artisans compétents pour fabriquer
+et construire, ainsi que de chevaliers dignes de confiance pour protéger
+les habitants et représenter le royaume. Chaque métier et chaque
+responsabilité contribuent, à leur manière, à l’équilibre du royaume.
+
+Le roi souhaite donc que les fonctions importantes soient confiées à
+des personnes qui ont démontré leur mérite et leur volonté. Cette
+exigence s’applique à toutes les professions et pas uniquement aux
+chevaliers. Les modalités de reconnaissance du mérite dans les autres
+métiers ne sont toutefois pas encore détaillées dans le jeu.
+
+Pour devenir chevalier, un candidat doit prouver qu’il possède les
+qualités nécessaires à cette responsabilité. Le roi a ainsi instauré
+un parcours composé de trois épreuves obligatoires, organisées dans
+un ordre précis :
+
+1. Une épreuve de survie dans une forêt.
+2. Une épreuve d’esquive et de vigilance dans un donjon.
+3. Une épreuve mêlant stratégie et agilité dans un château fort.
+
+Chaque épreuve est encadrée par un instructeur qui explique les
+consignes, accompagne le candidat et évalue sa réussite.
+
+Le héros doit réussir les épreuves dans l’ordre imposé : forêt, donjon,
+puis château fort. En cas d’échec, il doit recommencer immédiatement
+l’épreuve en cours. Il ne peut accéder à l’épreuve suivante qu’après
+avoir réussi celle qu’il est en train de passer.
+
+Chaque épreuve réussie lui permet d’obtenir une récompense qui doit
+avoir une utilité dans la progression, et pas seulement une valeur
+symbolique. Après la réussite des trois épreuves, le héros se rend au
+château royal pour participer à la cérémonie officielle au cours de
+laquelle le roi le fait chevalier.
+
+For Knight raconte ainsi le parcours d’un jeune homme qui poursuit
+son rêve, découvre la philosophie de son royaume et doit démontrer
+par ses actes qu’il est digne de devenir chevalier.
+
+======================================================================
+3. UNIVERS ET AMBIANCE
+======================================================================
+
+3.1. Époque et cadre
+
+L’histoire se déroule dans un royaume médiéval imaginaire, inspiré de
+l’Europe du Moyen Âge et des univers de contes fantastiques.
+
+Le royaume comprend notamment :
+- Un village ou lieu central servant de point de départ.
+- Une forêt où se déroule la première épreuve.
+- Un donjon où se déroule la deuxième épreuve.
+- Un château fort ou terrain fortifié où se déroule la troisième
+  épreuve.
+- Un château royal où résident le roi et sa cour, et où se déroule
+  la cérémonie finale.
+
+Le château fort utilisé pour l’épreuve et le château royal sont deux
+lieux distincts dans la conception actuelle : le premier est un espace
+d’entraînement et de défi ; le second est le lieu du pouvoir royal et
+de la cérémonie.
+
+Le nom du royaume reste à choisir.
+
+3.2. Organisation et valeurs du royaume
+
+Le royaume repose sur l’idée que chaque personne doit pouvoir apporter
+sa contribution grâce à ses compétences et à son engagement. Le roi
+accorde de l’importance au mérite, à la volonté et à la responsabilité.
+
+Cette philosophie ne signifie pas que tous les habitants doivent
+passer les mêmes épreuves. Les qualités attendues dépendent du métier
+et de la fonction exercée. Les trois épreuves décrites dans ce document
+concernent le parcours de sélection des chevaliers.
+
+3.3. Ambiance
+
+L’ambiance recherchée est celle d’une aventure médiévale accessible,
+avec une touche de fantaisie et de mystère.
+
+Le joueur doit avoir l’impression de parcourir un petit royaume,
+de rencontrer ses habitants, de découvrir ses valeurs et de relever
+des défis qui ont un sens dans l’histoire.
+
+Le ton général est un mélange de plusieurs registres. La combinaison
+exacte (par exemple aventure, humour, sérieux ou mystère) et sa
+répartition selon les scènes restent à préciser.
+
+3.4. Direction artistique
+
+La direction artistique envisagée est le pixel art en 2D, avec une
+inspiration rétro rappelant les jeux d’arcade des années 1990.
+
+Les éléments visuels à prévoir comprennent :
+- Le héros et ses différentes animations.
+- Le roi, les instructeurs et les personnages secondaires.
+- Les bâtiments et les décors médiévaux.
+- Les objets à ramasser et les récompenses.
+- Les pièges, les mécanismes et les obstacles.
+- Les effets visuels liés aux épreuves et aux éléments magiques.
+
+La perspective varie selon les épreuves déjà définies : le donjon et le
+château fort utilisent une vue de côté. La perspective exacte de la
+forêt et des scènes narratives reste à préciser.
+
+======================================================================
+4. PERSONNAGE PRINCIPAL
+======================================================================
+
+Le personnage principal est un jeune homme qui rêve de devenir
+chevalier et de servir son royaume.
+
+Il est le personnage contrôlé par le joueur. Pour atteindre son
+objectif, il doit réussir les trois épreuves imposées par le roi et
+démontrer qu’il possède les qualités nécessaires pour recevoir le
+titre de chevalier.
+
+Éléments établis :
+- Le héros est un jeune homme.
+- Il souhaite devenir chevalier.
+- Il doit passer les trois épreuves dans un ordre obligatoire :
+  forêt, donjon, château fort.
+- Il doit réussir une épreuve avant de pouvoir accéder à la suivante.
+- En cas d’échec, il recommence l’épreuve en cours.
+- Il reçoit une récompense utile après chaque épreuve réussie.
+
+Éléments à définir :
+- Son nom et son âge.
+- Son apparence et ses vêtements.
+- Son origine et son histoire familiale.
+- Son caractère et ses qualités personnelles.
+- Les détails personnels de sa motivation et son histoire.
+- Son expérience éventuelle du combat, de la survie ou de l’aventure.
+- Ses relations avec les autres personnages.
+
+Le héros rêve depuis longtemps de devenir chevalier. Lorsqu’une
+opportunité de participer au parcours se présente, il décide de la
+saisir. Son nom, son passé et les détails de sa personnalité restent
+à définir.
+
+======================================================================
+5. OBJECTIFS DU JEU
+======================================================================
+
+5.1. Objectif principal
+
+Réussir les trois épreuves du royaume, dans l’ordre imposé, afin
+d’être officiellement reconnu comme chevalier lors de la cérémonie
+organisée par le roi.
+
+5.2. Objectifs secondaires validés
+
+- Rencontrer les instructeurs et comprendre leurs conseils.
+- Obtenir les récompenses associées aux épreuves.
+- Utiliser les récompenses de manière utile dans la progression.
+
+5.3. Objectifs secondaires possibles, non validés
+
+- Découvrir davantage de lieux du royaume.
+- Rencontrer des habitants et découvrir leur rôle dans la société.
+- Améliorer ses résultats en rejouant certaines épreuves après les
+  avoir terminées.
+
+Ces idées restent facultatives et ne font pas encore partie des
+objectifs obligatoires du jeu.
+
+5.4. Condition de victoire
+
+Le joueur gagne en réussissant les trois épreuves, puis en atteignant
+la cérémonie finale au château royal.
+
+5.5. Échec et recommencement
+
+L’échec est géré séparément pour chaque épreuve. Si le joueur échoue,
+il recommence immédiatement la même épreuve depuis son début. Il ne
+peut pas poursuivre vers l’épreuve suivante avant d’avoir réussi.
+
+Le fonctionnement exact des tentatives, des points de contrôle et
+des éventuels objets temporaires reste à préciser. La règle générale
+validée est le recommencement de l’épreuve en cours.
+
+======================================================================
+6. ORGANISATION DU ROYAUME ET PROGRESSION
+======================================================================
+
+La progression est linéaire et obligatoire. Le joueur ne choisit pas
+librement l’ordre des épreuves.
+
+Ordre de progression :
+1. Point de départ et présentation de la mission.
+2. Forêt : première épreuve.
+3. Donjon : deuxième épreuve, accessible après la réussite de la forêt.
+4. Château fort : troisième épreuve, accessible après la réussite du
+   donjon.
+5. Château royal : cérémonie finale, accessible après la réussite
+   des trois épreuves.
+
+Schéma général :
+
+                    POINT DE DÉPART
+                           |
+                 Présentation de l'histoire
+                           |
+                         FORÊT
+                    Première épreuve
+                           |
+                 Échec : recommencer
+                 Réussite : récompense
+                           |
+                         DONJON
+                   Deuxième épreuve
+                           |
+                 Échec : recommencer
+                 Réussite : récompense
+                           |
+                     CHÂTEAU FORT
+                  Troisième épreuve
+                           |
+                 Échec : recommencer
+                 Réussite : récompense
+                           |
+                    CHÂTEAU ROYAL
+                           |
+                 CÉRÉMONIE FINALE
+                           |
+                 LE HÉROS DEVIENT
+                     CHEVALIER
+
+Le point de départ exact, la carte du royaume et les moyens de
+déplacement entre les lieux restent à définir.
+
+======================================================================
+7. LES TROIS ÉPREUVES
+======================================================================
+
+7.1. ÉPREUVE 1 : LA FORÊT — SURVIE ET COLLECTE
+
+Lieu :
+Une forêt du royaume.
+
+Instructeur :
+Fabien des bois.
+
+Durée et chronomètre :
+- Durée maximale : 60 secondes.
+- Le chronomètre est obligatoire.
+- Si le temps atteint zéro avant la réussite, l’épreuve est échouée et
+  recommence immédiatement depuis le début.
+
+Principe général :
+Des aliments tombent depuis le haut de l’écran. Le héros est représenté
+par un panier mobile que le joueur déplace horizontalement afin de
+récupérer les aliments comestibles et d’éviter les aliments toxiques.
+Il s’agit d’une mécanique de collecte de type arcade.
+
+Déplacement et identification :
+- Le panier se déplace directement vers la gauche ou vers la droite.
+- Le déplacement ne comporte pas d’inertie.
+- Les aliments comestibles et toxiques ont des apparences différentes.
+- Un code visuel les distingue également : vert pour les aliments
+  comestibles et rouge pour les aliments toxiques.
+- Les aliments qui atteignent le sol sans être récupérés disparaissent
+  sans pénalité.
+- La vitesse de chute des aliments augmente progressivement pendant
+  l’épreuve.
+
+Objectif de réussite :
+Le joueur doit collecter 20 aliments comestibles avant la fin des
+30 secondes. Dès que le compteur atteint 20, l’épreuve est réussie,
+à condition que le héros soit encore en vie. Aucun niveau minimal de
+faim n’est exigé au moment de la réussite.
+
+Jauge de faim :
+- La jauge possède une valeur maximale de 100 points.
+- Elle commence à 100 points.
+- Elle diminue naturellement d’un point toutes les deux secondes.
+- Lorsqu’un aliment comestible est récupéré, la jauge augmente de
+  10 points, sans dépasser 100.
+- Lorsqu’un aliment toxique est récupéré, la jau diminue de 20 points
+  et le héros perd une vie.
+- Si la jauge atteint zéro, le héros perd une vie supplémentaire.
+- Après une perte de vie causée par la faim arrivée à zéro, la jauge
+  revient à 50 points.
+
+Réserve de nourriture :
+- Lorsque la jauge est déjà pleine et qu’un aliment comestible est
+  récupéré, cet aliment est placé dans une réserve.
+- La réserve peut contenir au maximum cinq aliments.
+- Dès que la jauge commence à diminuer, un aliment de la réserve est
+  automatiquement consommé.
+- Chaque aliment consommé depuis la réserve restaure 10 points de faim,
+  sans dépasser le maximum de 100.
+- La consommation automatique se déclenche dès la première diminution
+  de la jauge, conformément au choix validé.
+
+Vies et conséquences :
+- Le héros commence l’épreuve avec trois vies.
+- Récupérer un aliment toxique fait perdre une vie et retire également
+  20 points de faim.
+- Si cette diminution fait atteindre zéro à la jauge, la pénalité liée
+  à la faim s’applique aussi : une deuxième vie est perdue.
+- Exemple : si la jauge est à 10 points, récupérer un aliment toxique
+  retire 20 points ; le héros perd une vie pour l’aliment toxique et
+  une autre vie parce que la jauge atteint zéro. La jauge revient
+  ensuite à 50 points.
+- Si le héros perd toutes ses vies, l’épreuve est échouée.
+
+Récompense : la médaille de survie.
+Après la réussite de la forêt, le héros reçoit la médaille de survie.
+Elle sert uniquement pendant l’épreuve du donjon : lorsqu’elle est
+active, elle absorbe une flèche qui aurait touché le héros. Après avoir
+absorbé une flèche, elle se désactive pendant deux secondes, puis se
+réactive automatiquement. Elle ne donne aucune vie supplémentaire.
+
+Points de vigilance pour l’implémentation :
+La consommation automatique de la réserve dès le premier point de faim
+perdu peut entraîner une restauration partiellement gaspillée lorsque
+la jauge est presque pleine. Ce comportement est volontaire et doit
+être conservé. L’ordre exact de traitement des événements simultanés
+(chute de faim, consommation de réserve et perte de vie) devra être
+implémenté de façon cohérente avec les règles ci-dessus.
+
+7.2. ÉPREUVE 2 : LE DONJON — ESQUIVE ET VIGILANCE
+
+Lieu et perspective :
+Un donjon du royaume, présenté en vue de côté.
+
+Instructeur :
+Lord Youssi.
+
+Durée et chronomètre :
+- Durée maximale : 60 secondes.
+- Le chronomètre est obligatoire.
+- Si le temps atteint zéro avant que le héros atteigne la sortie et
+  récupère l’objet demandé, l’épreuve est échouée et recommence depuis
+  le début.
+
+Principe et déplacement :
+Le héros avance automatiquement dans un corridor. Le joueur ne contrôle
+pas sa progression horizontale ; il contrôle uniquement sa position
+verticale afin d’éviter les flèches.
+
+Le corridor comporte trois positions fixes : haute, centrale et basse.
+Le passage d’une position à une autre est animé. Le héros ne se déplace
+pas librement sur toute la hauteur de l’écran : il passe d’une des trois
+lignes à une autre.
+
+Pièges et flèches :
+- Les flèches sont tirées verticalement depuis le plafond et le sol.
+- Les pièges sont visibles.
+- Chaque piège avertit le joueur une seconde avant le tir.
+- Chaque activation déclenche deux flèches simultanément, à des
+  hauteurs différentes.
+- Certains pièges peuvent se déclencher plusieurs fois au passage du
+  héros.
+- La difficulté augmente progressivement : les tirs deviennent plus
+  rapides et les séquences de pièges plus complexes.
+- Chaque flèche qui touche le héros lui fait perdre une vie.
+- Il n’existe pas de période d’invulnérabilité après une collision.
+  Deux flèches qui touchent presque simultanément peuvent donc faire
+  perdre deux vies.
+
+Vies et protection :
+- Le héros commence le donjon avec trois vies.
+- La médaille de survie obtenue dans la forêt est disponible au début
+  du donjon.
+- Lorsqu’elle est active, elle absorbe une seule flèche.
+- Après absorption, elle se recharge pendant deux secondes.
+- Si deux flèches touchent le héros pendant la même activation, la
+  médaille en absorbe une ; l’autre provoque la perte d’une vie.
+- La médaille ne confère pas de vie supplémentaire.
+- Si le héros perd toutes ses vies, l’épreuve est échouée.
+
+Objectif de réussite :
+Le héros doit atteindre la sortie du donjon et récupérer un document
+ancien contenant des informations sur le royaume. La récupération de
+cet objet, après avoir atteint la sortie, valide l’épreuve.
+
+Récompense : la clé royale.
+Après la réussite, Lord Youssi remet au héros la clé royale. Cette clé
+ouvre la porte principale du château royal et permet donc d’accéder
+au lieu de la cérémonie finale après la réussite de toutes les épreuves.
+
+Distinction importante :
+Le document ancien récupéré dans le donjon est l’objet à atteindre
+pendant l’épreuve. Il est distinct de la clé royale, qui constitue la
+récompense officielle remise par l’instructeur après la réussite.
+
+7.3. ÉPREUVE 3 : LE CHÂTEAU FORT — STRATÉGIE ET AGILITÉ
+
+Lieu et perspective :
+Un château fort ou une zone d’entraînement fortifiée, distincte du
+château royal où se déroule la cérémonie finale. L’épreuve est présentée
+en vue de côté.
+
+Instructeur :
+Harena Potter.
+
+Durée et chronomètre :
+- Durée maximale : 2 min.
+- Le chronomètre est obligatoire.
+- Si le temps atteint zéro avant la réussite, l’épreuve est échouée
+  et recommence depuis le début.
+
+Principe :
+Le joueur doit traverser un grand parcours d’obstacles continu. Cette
+épreuve combine l’agilité et la stratégie. Il faut se déplacer avec
+précision, sauter ou éviter les dangers, observer l’environnement,
+comprendre les mécanismes et choisir le bon chemin ou le bon moment
+pour agir.
+
+Éléments et obstacles retenus :
+- Sauts et plateformes.
+- Pièges au sol.
+- Plateformes mobiles.
+- Portes et interrupteurs.
+- Objets à pousser ou à déplacer.
+- Ennemis ou adversaires d’entraînement.
+
+Dimension stratégique :
+Le parcours peut demander au joueur de choisir un chemin, de résoudre
+des énigmes ou d’activer des mécanismes dans un ordre précis. La
+progression exige donc une combinaison de réflexion et d’agilité.
+
+Vies et pénalités :
+- Le héros commence l’épreuve avec trois vies.
+- Lorsqu’un obstacle est raté ou qu’une erreur est commise, le héros
+  perd une vie, mais continue le parcours tant qu’il lui reste des vies.
+- Si le héros perd toutes ses vies, l’épreuve est échouée et recommence
+  depuis le début.
+
+Objectif de réussite :
+Le héros doit franchir tous les obstacles du parcours et activer le
+mécanisme final avant l’expiration du chronomètre, tout en conservant
+au moins une vie.
+
+Récompense : l’insigne du courage.
+Après la réussite, Harena Potter remet au héros l’insigne du courage.
+Cet insigne constitue la preuve nécessaire pour accéder à la cérémonie
+royale. Il est indispensable pour valider le parcours et se présenter
+à la cérémonie finale.
+
+8. PERSONNAGES SECONDAIRES
+======================================================================
+
+8.1. Le roi
+
+Le roi dirige le royaume. Il est décrit comme juste et fonde sa vision
+du gouvernement sur la méritocratie et la volonté.
+
+Sa philosophie :
+Pour le roi, un royaume prospère a besoin de personnes de valeur dans
+plusieurs domaines. Un bon souverain doit gouverner avec responsabilité,
+les marchands doivent contribuer au fonctionnement de l’économie,
+les artisans doivent mettre leur savoir-faire au service du royaume,
+et les chevaliers doivent être dignes de protéger les habitants et
+de représenter le royaume.
+
+Aucune fonction importante ne devrait être accordée uniquement par
+privilège, naissance ou apparence. Le mérite, les compétences,
+l’engagement et la volonté doivent compter. Cette exigence s’applique
+à toutes les professions et responsabilités du royaume, même si les
+méthodes d’évaluation varient selon les métiers.
+
+Pourquoi organise-t-il les épreuves de chevalerie ?
+Le roi estime qu’un chevalier porte une responsabilité envers le
+royaume. Il ne suffit donc pas de vouloir ce titre : le candidat doit
+démontrer qu’il possède des qualités adaptées à cette mission. Les
+trois épreuves constituent le parcours de sélection des candidats
+à la chevalerie.
+
+Rôle dans l’histoire :
+- Présenter ou autoriser le parcours des épreuves.
+- Expliquer, directement ou indirectement, les valeurs du royaume.
+- Représenter l’autorité et la philosophie du royaume.
+- Accueillir le héros après la réussite des trois épreuves.
+- Présider la cérémonie finale et lui remettre le titre de chevalier.
+
+Éléments à définir :
+- Son nom et son apparence.
+- Son âge et son histoire personnelle.
+- Sa manière de gouverner et sa personnalité détaillée.
+- Sa relation avec le héros.
+- La manière dont la méritocratie est appliquée concrètement aux
+  autres professions.
+- Les éventuels débats ou limites de ce système dans le royaume.
+
+8.2. Les instructeurs
+
+Chaque épreuve possède son propre instructeur. Ils expliquent les
+règles, donnent des conseils, accompagnent le candidat et annoncent
+le résultat de l’épreuve. Chaque instructeur possède une personnalité
+différente. Les explications sont données par l’instructeur concerné
+avant sa propre épreuve.
+
+Instructeur de la forêt :
+- Domaine : survie et reconnaissance des aliments.
+- Nom validé : Fabien des bois.
+
+Instructeur du donjon :
+- Domaine : esquive, vigilance et réaction face au danger.
+- Nom validé : Lord Youssi.
+
+Instructeur du château fort :
+- Domaine : stratégie, observation et agilité.
+- Nom validé : Harena Potter.
+
+
+8.3. Autres personnages
+
+La présence d’habitants du village, de marchands, d’artisans, de gardes,
+de chevaliers ou d’autres personnages secondaires reste à décider.
+Certains pourraient permettre de montrer concrètement la diversité
+des métiers et des responsabilités valorisés par le roi.
+
+======================================================================
+9. RÉCOMPENSES ET CÉRÉMONIE FINALE
+======================================================================
+
+9.1. Principe des récompenses
+
+Chaque épreuve réussie donne une récompense ayant une utilité concrète
+dans le gameplay ou dans la progression narrative. Les récompenses ne
+sont pas de simples éléments décoratifs.
+
+9.2. Médaille de survie — récompense de la forêt
+
+La médaille est utilisée uniquement pendant l’épreuve du donjon.
+Lorsqu’elle est disponible, elle absorbe une flèche qui aurait touché
+le héros. Après cette protection, elle est inactive pendant deux
+secondes, puis se recharge automatiquement. Elle n’accorde aucune vie
+supplémentaire. Si deux flèches touchent le héros pendant une même
+activation, une seule est absorbée et l’autre fait perdre une vie.
+
+9.3. Clé royale — récompense du donjon
+
+La clé royale ouvre la porte principale du château royal. Elle permet
+au héros d’accéder au lieu où se déroule la cérémonie finale, une fois
+les trois épreuves réussies.
+
+Elle ne doit pas être confondue avec le document ancien récupéré comme
+objectif à l’intérieur du donjon. Le document contient des informations
+sur le royaume ; la clé est remise comme récompense par Lord Youssi.
+
+9.4. Insigne du courage — récompense du château fort
+
+L’insigne du courage est remis après la réussite du parcours du château
+fort. Il constitue une preuve officielle de réussite et est nécessaire
+pour accéder à la cérémonie de chevalerie.
+
+9.5. Cérémonie finale
+
+Lorsque les trois épreuves sont réussies, le héros possède les éléments
+nécessaires pour accéder au château royal : la clé royale ouvre sa porte
+principale et l’insigne du courage atteste qu’il a terminé le parcours.
+Le roi accueille le héros et le fait officiellement chevalier.
+
+Cette cérémonie constitue l’aboutissement du rêve du personnage et la
+conclusion principale de l’histoire. Sa mise en scène, ses dialogues,
+les personnages présents et ses détails visuels restent à concevoir.
+
+10. COMMANDES ET CONTRÔLES
+======================================================================
+
+Les commandes envisagées à ce stade sont :
+
+- Flèches directionnelles : déplacement.
+- ZQSD : possibilité de déplacement alternative.
+- E ou Entrée : interaction, action ou validation selon la situation.
+- E ou Entrée : saut dans les situations où cette action sera nécessaire.
+
+Ces commandes sont uniquement des pistes et ne sont pas encore
+validées. Les contrôles définitifs seront définis en fonction des
+actions propres à chaque scène et à chaque épreuve.
+
+Il faudra veiller à garder des commandes simples et cohérentes entre
+les différentes parties du jeu, tout en permettant les actions
+spécifiques nécessaires à chaque mini-jeu.
+
+======================================================================
+11. STRUCTURE GÉNÉRALE DES ÉCRANS ET DES MOMENTS DU JEU
+======================================================================
+
+La structure narrative et ludique envisagée est la suivante :
+
+1. Écran titre.
+2. Introduction de l’univers et du héros.
+3. Présentation du royaume et de la philosophie du roi.
+4. Rencontre avec le roi et présentation de l’objectif.
+5. Accès au point de départ de la première épreuve.
+6. Rencontre avec l’instructeur de la forêt et explication des règles.
+7. Déroulement de l’épreuve de la forêt.
+8. Écran de résultat :
+   - En cas d’échec : recommencer immédiatement la forêt.
+   - En cas de réussite : recevoir la récompense et débloquer le donjon.
+9. Rencontre avec l’instructeur du donjon et explication des règles.
+10. Déroulement de l’épreuve du donjon.
+11. Écran de résultat :
+    - En cas d’échec : recommencer immédiatement le donjon.
+    - En cas de réussite : recevoir la récompense et débloquer le
+      château fort.
+12. Rencontre avec l’instructeur du château fort et explication des
+    règles.
+13. Déroulement de l’épreuve de stratégie et d’agilité.
+14. Écran de résultat :
+    - En cas d’échec : recommencer immédiatement le château fort.
+    - En cas de réussite : recevoir la récompense et débloquer le
+      château royal.
+15. Accès au château royal.
+16. Cérémonie de chevalerie.
+17. Écran final.
+
+Une sauvegarde automatique est effectuée après chaque épreuve réussie.
+La progression validée est ainsi conservée même si le joueur quitte
+le jeu entre deux épreuves. En cas d’échec, le joueur recommence
+l’épreuve en cours depuis son début.
+
+Cette structure décrit les grandes étapes de l’expérience. Le nombre
+exact d’écrans, de scènes, de dialogues et de transitions sera défini
+pendant la conception détaillée.
+
+======================================================================
+12. ÉLÉMENTS DÉJÀ DÉCIDÉS
+======================================================================
+
+Les points suivants correspondent aux décisions validées à ce stade.
+
+HISTOIRE ET UNIVERS
+- Titre : For Knight.
+- Univers : royaume médiéval fantastique inspiré de l’Europe et des
+  contes.
+- Héros : jeune homme qui rêve depuis longtemps de devenir chevalier
+  et saisit une occasion de participer aux épreuves.
+- Le roi est juste et croit en la méritocratie et en la volonté.
+- Cette philosophie s’applique à toutes les professions et fonctions
+  importantes du royaume ; les méthodes d’évaluation varient selon
+  les métiers.
+- Le récit est une aventure continue, racontée par des dialogues, du
+  texte narratif et des scènes cinématiques.
+- Le ton mélange plusieurs registres.
+- Les instructeurs ont des personnalités différentes et expliquent
+  chacun leur propre épreuve.
+- Certains personnages secondaires représentent d’autres professions.
+
+PROGRESSION ET SAUVEGARDE
+- Trois épreuves obligatoires, dans l’ordre : forêt, donjon, château fort.
+- Il faut réussir une épreuve pour accéder à la suivante.
+- Un échec ou l’expiration du chronomètre entraîne le recommencement
+  immédiat de la même épreuve depuis son début.
+- Sauvegarde automatique après chaque épreuve réussie.
+- Après les trois réussites, accès au château royal et cérémonie finale.
+
+ÉPREUVE DE LA FORÊT
+- Jeu de collecte arcade : des aliments tombent du haut de l’écran et
+  le joueur les récupère avec un panier déplacé horizontalement.
+- Aliments comestibles verts et aliments toxiques rouges, avec des
+  apparences différentes.
+- Objectif : collecter 20 aliments comestibles en 30 secondes.
+- Le panier se déplace directement, sans inertie.
+- La vitesse de chute augmente progressivement.
+- Un aliment manqué disparaît sans pénalité.
+- Jauge de faim : maximum 100 ; baisse d’un point toutes les deux
+  secondes ; aliment comestible récupéré : +10 ; aliment toxique : -20.
+- Récupérer un aliment toxique fait perdre une vie.
+- À zéro de faim, perte d’une vie supplémentaire, puis jauge remise
+  à 50.
+- Réserve : capacité de cinq aliments ; un aliment est stocké si la
+  jauge est pleine ; consommation automatique dès que la faim diminue ;
+  chaque aliment consommé restaure 10 points.
+- Trois vies au départ. Le héros doit être vivant pour valider l’objectif.
+- Instructeur : Fabien des bois.
+- Récompense : médaille de survie, qui absorbe une flèche dans le donjon
+  et se recharge après deux secondes ; aucune vie supplémentaire.
+
+ÉPREUVE DU DONJON
+- Vue de côté ; progression horizontale automatique.
+- Le joueur contrôle uniquement trois positions verticales fixes
+  (haute, centrale, basse), avec transition animée entre elles.
+- Durée : 30 secondes.
+- Flèches tirées verticalement depuis le plafond et le sol.
+- Pièges visibles avec avertissement d’une seconde.
+- Chaque piège tire deux flèches simultanément à différentes hauteurs.
+- Certains pièges se déclenchent plusieurs fois.
+- Difficulté croissante : tirs plus rapides et séquences plus complexes.
+- Chaque flèche qui touche fait perdre une vie ; aucune invulnérabilité
+  temporaire après collision.
+- Trois vies au départ.
+- La médaille absorbe une flèche lorsqu’elle est disponible, puis se
+  recharge en deux secondes. Deux impacts simultanés peuvent donc
+  entraîner la perte d’une vie.
+- Objectif : atteindre la sortie et récupérer un document ancien
+  contenant des informations sur le royaume.
+- Instructeur : Lord Youssi.
+- Récompense : clé royale ouvrant la porte principale du château royal.
+
+ÉPREUVE DU CHÂTEAU FORT
+- Vue de côté ; un grand parcours d’obstacles continu.
+- Durée : une minute.
+- Obstacles retenus : sauts et plateformes, pièges au sol, plateformes
+  mobiles, portes et interrupteurs, objets à pousser ou déplacer,
+  ennemis ou adversaires d’entraînement.
+- Stratégie : choix de chemins, résolution d’énigmes et activation de
+  mécanismes dans le bon ordre.
+- Une erreur ou un obstacle raté fait perdre une vie, mais le héros
+  continue tant qu’il lui reste des vies.
+- Trois vies au départ.
+- Objectif : terminer tous les obstacles et activer le mécanisme final.
+- Instructeur : Harena Potter.
+- Récompense : insigne du courage, nécessaire pour accéder à la
+  cérémonie finale.
+
+RÈGLES COMMUNES ET INTERFACE
+- Chronomètre obligatoire dans les trois épreuves.
+- Forêt : 30 secondes ; donjon : 30 secondes ; château fort : 1 minute.
+- Lorsque le chronomètre atteint zéro, l’épreuve échoue immédiatement.
+- Difficulté générale visée : accessible.
+- Interface : affichage des vies, de la jauge de faim et du compteur
+  d’aliments dans la forêt, de la barre de progression, du chronomètre
+  et des icônes de récompenses.
+- Sauvegarde automatique après chaque réussite.
+- Résolution de référence : 640 × 360 pixels.
+- Langue du jeu : français.
+- Musique adaptée aux lieux et aux épreuves.
+- Effets sonores prévus : déplacements, pièges, collisions, récompenses
+  et interactions.
+
+STYLE ET TECHNIQUE
+- Jeu d’aventure narratif en 2D, composé d’une histoire continue et
+  de trois épreuves jouables.
+- Style visuel : pixel art rétro inspiré des jeux d’arcade des années
+  1990.
+- Moteur : Godot 4 ou version ultérieure compatible.
+- Langage : GDScript.
+
+13. ÉLÉMENTS QUI RESTENT À DÉFINIR
+======================================================================
+
+Les règles principales des trois épreuves, leurs durées, les récompenses
+et les décisions générales de progression sont désormais établies.
+Les éléments suivants restent ouverts et ne doivent pas être considérés
+comme déjà décidés.
+
+13.1. Univers et histoire
+- Nom du royaume.
+- Événement précis qui déclenche le début de l’aventure.
+- Développement détaillé du scénario et des scènes de transition.
+- Répartition précise des différents tons narratifs.
+- Présence éventuelle d’un antagoniste.
+- Détails de l’organisation politique et sociale du royaume.
+- Exemples concrets de reconnaissance du mérite dans les autres
+  professions.
+
+13.2. Personnages
+- Nom, âge, apparence, vêtements, origine et histoire du héros.
+- Personnalité détaillée, compétences initiales et relations du héros.
+- Nom, apparence, âge, histoire et personnalité détaillée du roi.
+- Apparence et caractères précis de Fabien des bois, Lord Youssi et
+  Harena Potter (leurs noms sont validés).
+- Identité et rôle des personnages secondaires représentant d’autres
+  professions.
+
+13.3. Monde et présentation
+- Nom et organisation du village central.
+- Carte du royaume et disposition exacte des lieux.
+- Point de départ précis et moyens de déplacement entre les lieux.
+- Perspective des scènes narratives et de l’épreuve de la forêt.
+- Mise en scène détaillée des dialogues et des cinématiques.
+
+13.4. Détails de conception et équilibrage
+- Variété, apparence et fréquence des aliments de la forêt.
+- Valeurs de vitesse et courbe exacte d’accélération de la chute.
+- Ordre technique de résolution des événements simultanés dans la
+  jauge de faim et la réserve.
+- Vitesse de déplacement du panier.
+- Vitesse de progression du héros dans le donjon et rythme exact des
+  pièges et des tirs.
+- Durée et animation des transitions entre les trois positions du
+  donjon.
+- Longueur exacte du parcours du château fort, disposition des
+  obstacles et fonctionnement détaillé de chaque mécanisme.
+- Équilibrage des trois chronomètres au cours des tests de jeu ; les
+  durées décidées restent 30 secondes, 30 secondes et une minute,
+  mais leur faisabilité devra être vérifiée en pratique.
+- Gestion des objets temporaires et de la réserve lors d’un échec,
+  au-delà du recommencement de l’épreuve.
+
+13.5. Commandes et interface
+- Contrôles clavier définitifs et correspondance des touches selon
+  les scènes et les épreuves.
+- Menus, inventaire éventuel et présentation détaillée de l’interface.
+- Apparence des barres, compteurs, icônes et écrans de résultat.
+
+13.6. Réalisation technique et audio
+- Résolution des sprites, dimensions des personnages et des tuiles.
+- Organisation détaillée des scènes, scripts et ressources Godot.
+- Détails techniques de la sauvegarde automatique et de la reprise
+  de progression.
+- Choix définitifs de musique et conception des effets sonores.
+- Paramètres techniques d’affichage et options éventuelles.
+
+14. INTENTION ET IDENTITÉ DU PROJET
+======================================================================
+
+For Knight est une aventure médiévale fantastique en 2D, de type
+narratif, qui associe une histoire suivie à trois épreuves jouables
+distinctes.
+
+Le joueur accompagne un jeune homme qui souhaite devenir chevalier.
+Son parcours lui permet de découvrir un royaume organisé autour d’une
+philosophie de méritocratie : chaque personne doit pouvoir contribuer
+au bien commun grâce à ses compétences, sa volonté et son sens des
+responsabilités.
+
+Les trois épreuves ne sont pas de simples défis placés les uns à la
+suite des autres. Elles représentent les qualités que le roi souhaite
+retrouver chez les personnes chargées de protéger et de représenter
+le royaume : savoir survivre, rester vigilant face au danger, réfléchir,
+agir avec précision et persévérer.
+
+Chaque épreuve doit posséder :
+- Un environnement et une identité visuelle propres.
+- Un instructeur qui accompagne le héros.
+- Des règles compréhensibles.
+- Des mécaniques adaptées à la qualité évaluée.
+- Une condition claire de réussite et d’échec.
+- Une récompense utile dans la progression.
+
+La progression est volontairement linéaire : forêt, donjon, château
+fort, puis château royal. L’échec oblige le joueur à recommencer
+l’épreuve en cours, tandis que chaque réussite lui permet d’avancer.
+
+L’identité du jeu repose sur l’équilibre entre narration et gameplay :
+les dialogues et les personnages donnent du sens aux épreuves, tandis
+que les mini-jeux permettent au joueur de démontrer concrètement les
+qualités du héros.
+
+La conclusion doit être claire et satisfaisante : après avoir réussi
+les trois épreuves, le héros est reconnu par le roi et devient
+officiellement chevalier.
+
+Ce document constitue la base de conception de For Knight. Il devra
+servir de référence pour les prochaines étapes : approfondissement
+du scénario, conception des personnages, définition des mécaniques,
+création des scènes et, seulement ensuite, programmation dans Godot.
+
+FIN DU DOCUMENT

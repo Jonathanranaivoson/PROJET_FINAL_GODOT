@@ -1,0 +1,54 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
+
+[node name="Carte" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "carte"
+titre = "La carte"
+couleur_fond = Color(0.953, 0.937, 0.902, 1)
+dialogue_arrivee = "carte_intro"
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(640, 600)
+
+[node name="DepuisMarche" type="Marker2D" parent="."]
+position = Vector2(260, 400)
+
+[node name="DepuisRiviere" type="Marker2D" parent="."]
+position = Vector2(640, 400)
+
+[node name="DepuisColline" type="Marker2D" parent="."]
+position = Vector2(1020, 400)
+
+[node name="SortieMarche" parent="." instance=ExtResource("3")]
+position = Vector2(260, 230)
+destination = "res://scenes/lieu_1_marche.tscn"
+point_arrivee = "Depart"
+libelle = "Marché"
+drapeau_requis = ""
+message_bloque = "Le marché t'attend."
+taille = Vector2(220, 150)
+
+[node name="SortieRiviere" parent="." instance=ExtResource("3")]
+position = Vector2(640, 230)
+destination = "res://scenes/lieu_2_riviere.tscn"
+point_arrivee = "Depart"
+libelle = "Rivière"
+drapeau_requis = "minijeu_tri_marche_reussi"
+message_bloque = "Il faut d'abord aider Rado au marché."
+taille = Vector2(220, 150)
+
+[node name="SortieColline" parent="." instance=ExtResource("3")]
+position = Vector2(1020, 230)
+destination = "res://scenes/lieu_3_colline.tscn"
+point_arrivee = "Depart"
+libelle = "Colline"
+drapeau_requis = "minijeu_tri_riviere_reussi"
+message_bloque = "Il faut d'abord aider Soa à la rivière."
+taille = Vector2(220, 150)
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(640, 600)
