@@ -1,6 +1,6 @@
 FOR KNIGHT
 DOCUMENT DE CONCEPTION — SYNOPSIS ET PRÉSENTATION GÉNÉRALE
-Version de travail : 3.0
+Version de travail : 1.0
 Date de révision : 15 décembre 2026
 
 ======================================================================
