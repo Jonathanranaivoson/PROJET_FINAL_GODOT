@@ -1,0 +1,412 @@
+{
+  "intro_pere": {
+    "lieu": "Village de Heart (boulangerie, le soir)",
+    "personnages": [
+      "Père",
+      "Galand"
+    ],
+    "effet": "aucun (la suite : fee_buisson puis annonce_royale)",
+    "repliques": [
+      {
+        "perso": "Père",
+        "texte": "Viens t'asseoir, Galand. Le pain refroidit, mais la légende, elle, ne refroidit jamais."
+      },
+      {
+        "perso": "Père",
+        "texte": "Il y a longtemps, un Sorcier maléfique voulut anéantir l'humanité grâce à trois artefacts."
+      },
+      {
+        "perso": "Père",
+        "texte": "Un mage solitaire l'a scellé. Les artefacts furent cachés par des magiciens en trois lieux inconnus."
+      },
+      {
+        "perso": "Père",
+        "texte": "Seul l'Élu pourra les extraire, détruire le Sorcier et ramener des jours prospères."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Père... j'ai vu le défilé des chevaliers. Je veux devenir chevalier, moi aussi."
+      },
+      {
+        "perso": "Père",
+        "texte": "Un fils de boulanger ? Tu sais, je rêvais de la même chose, à ton âge."
+      },
+      {
+        "perso": "Père",
+        "texte": "Ma jambe a brisé ce rêve. Mais elle ne brisera pas le tien."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Alors apprends-moi l'escrime ! Au moins pour me défendre contre les ours."
+      },
+      {
+        "perso": "Père",
+        "texte": "Avec joie, mon garçon. Prends ce bâton. Garde ta garde haute et regarde ton adversaire."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Comme ça ? Ha ! Je sens que je vais y arriver."
+      }
+    ]
+  },
+  "fee_buisson": {
+    "lieu": "Bord du fleuve, près du village de Heart",
+    "personnages": [
+      "Galand",
+      "Fée"
+    ],
+    "effet": "aucun (cinématique : la fée s'éclipse dans un éclair aveuglant)",
+    "repliques": [
+      {
+        "perso": "Galand",
+        "texte": "Une lueur dans ce buisson... Qui est là ?"
+      },
+      {
+        "perso": "Fée",
+        "texte": "Un humain ! Non, attends... Cette force... Elle vient de toi."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Tu es une fée ? Je croyais que ce n'étaient que des contes."
+      },
+      {
+        "perso": "Fée",
+        "texte": "J'accompagne les rois de Spade depuis des millénaires. Et je sens en toi l'éveil de l'Élu."
+      },
+      {
+        "perso": "Galand",
+        "texte": "L'Élu ? Moi ? Je ne suis qu'un fils de boulanger !"
+      },
+      {
+        "perso": "Fée",
+        "texte": "Je dois prévenir le roi, tout de suite ! Le roi saura quoi faire !"
+      },
+      {
+        "perso": "Narration",
+        "texte": "Un éclair aveuglant illumine la rive. La fée a disparu."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Elle est partie... Que voulait-elle dire ?"
+      }
+    ]
+  },
+  "annonce_royale": {
+    "lieu": "Place du village de Heart",
+    "personnages": [
+      "Annonce royale",
+      "Galand",
+      "Père"
+    ],
+    "effet": "intro_faite = true",
+    "repliques": [
+      {
+        "perso": "Annonce royale",
+        "texte": "PAR ORDRE DU ROI : un grand tournoi est ouvert aux jeunes de tout le royaume de Spade."
+      },
+      {
+        "perso": "Annonce royale",
+        "texte": "Trois épreuves attendront les candidats. Les plus braves seront faits chevaliers."
+      },
+      {
+        "perso": "Annonce royale",
+        "texte": "Les inscriptions ferment à la tombée de la nuit. Présentez-vous au château."
+      },
+      {
+        "perso": "Père",
+        "texte": "Un tournoi... Galand, c'est ta chance. Mais ces épreuves seront dures."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Je m'inscris, père. Je ne reviendrai pas sans avoir essayé."
+      },
+      {
+        "perso": "Père",
+        "texte": "Alors va. Et souviens-toi de ton escrime."
+      }
+    ]
+  },
+  "instructeur_aubin": {
+    "lieu": "La Forêt (épreuve 1)",
+    "personnages": [
+      "Frère Aubin",
+      "Galand"
+    ],
+    "effet": "avant : lance MJ1 ; après : mj1_reussi = true et artefact_1 = true (posés par le minijeu)",
+    "repliques": [
+      {
+        "perso": "Frère Aubin",
+        "texte": "Approche, candidat. Je suis Frère Aubin, ton instructeur pour la première épreuve.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Traverse la forêt en courant. Ours, racines et arbres te barreront la route.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Change de voie avec les flèches Haut et Bas. Tu as trois vies, et le temps est compté.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Atteins la Porte ancienne, au bout du chemin. Une récompense t'y attend.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Galand",
+        "texte": "Compris. Je suis prêt.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Alors cours ! Et n'écoute pas les cris : ils ne sont pas pour toi.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Bravo. Tu es passé là où d'autres sont tombés. Prends ceci.",
+        "moment": "apres"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Un simple objet, en apparence. Garde-le sur toi : il pourrait te sauver la vie.",
+        "moment": "apres"
+      },
+      {
+        "perso": "Galand",
+        "texte": "Merci, Frère Aubin. Il est... étrangement chaud.",
+        "moment": "apres"
+      },
+      {
+        "perso": "Frère Aubin",
+        "texte": "Va. Le donjon t'attend, et Dame Ysandre sera ton guide.",
+        "moment": "apres"
+      }
+    ]
+  },
+  "instructeur_ysandre": {
+    "lieu": "Le Donjon (épreuve 2)",
+    "personnages": [
+      "Dame Ysandre",
+      "Galand"
+    ],
+    "effet": "avant : lance MJ2 ; après : mj2_reussi = true et artefact_2 = true (posés par le minijeu)",
+    "repliques": [
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Je suis Dame Ysandre. Ici, chaque couloir cache un piège.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Trois rangées. Des flèches jailliront des parois. Un signal t'avertira une seconde avant le tir.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Parfois, deux flèches à la fois. Garde ton sang-froid.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Galand",
+        "texte": "Et l'objet que m'a donné Frère Aubin ?",
+        "moment": "avant"
+      },
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Il arrête un tir. Puis il lui faut deux secondes pour se recharger. Pas une de moins.",
+        "moment": "avant"
+      },
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Atteins la sortie, au bout du donjon. Va !",
+        "moment": "avant"
+      },
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Tu as survécu. Voici la clé : elle ouvre la salle du trône.",
+        "moment": "apres"
+      },
+      {
+        "perso": "Galand",
+        "texte": "Le roi m'attend, alors ?",
+        "moment": "apres"
+      },
+      {
+        "perso": "Dame Ysandre",
+        "texte": "Oui. Reste sur tes gardes, jeune Galand.",
+        "moment": "apres"
+      }
+    ]
+  },
+  "chambellan_aldric": {
+    "lieu": "La Salle du trône (épreuve 3, cinématique 1)",
+    "personnages": [
+      "Chambellan Aldric",
+      "Galand",
+      "Faux Roi",
+      "Sorcier"
+    ],
+    "effet": "artefact_3 = true (le 3e artefact revient à Galand) ; ne se rejoue PAS après un échec de l'arène",
+    "repliques": [
+      {
+        "perso": "Chambellan Aldric",
+        "texte": "Candidat Galand. Vous êtes le seul à être arrivé jusqu'ici. Le roi vous attend."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Majesté... (à part) Cette voix... ce regard... Ce n'est pas le vrai roi."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Qui êtes-vous réellement ?"
+      },
+      {
+        "perso": "Faux Roi",
+        "texte": "Tu es perspicace, petit. Trop, peut-être."
+      },
+      {
+        "perso": "Faux Roi",
+        "texte": "Assez de masques. Voici mon vrai visage."
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Je suis celui que la légende a scellé. Et l'un de vous porte ma délivrance."
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Voyons si c'est toi."
+      },
+      {
+        "perso": "Narration",
+        "texte": "Le Sorcier touche Galand. Un troisième artefact jaillit et vient à lui."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Cet objet... il vient à moi tout seul !"
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Toi... C'était donc toi. Alors danse, petit. Montre-moi ce que tu vaux !"
+      }
+    ]
+  },
+  "twist_sorcier": {
+    "lieu": "La Salle du trône (épreuve 3, cinématique 2)",
+    "personnages": [
+      "Sorcier",
+      "Galand"
+    ],
+    "effet": "mj3_termine = true et twist_decouvert = true ; se lance quand le chrono atteint 0 avec au moins 1 vie",
+    "repliques": [
+      {
+        "perso": "Sorcier",
+        "texte": "Assez joué ! Reçois ma vraie puissance !"
+      },
+      {
+        "perso": "Narration",
+        "texte": "L'attaque frappe Galand en plein corps. Les trois artefacts s'illuminent et absorbent le choc."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Je suis... encore debout ? Les artefacts brillent autour de moi !"
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Les trois, liés. Voilà la preuve : tu es bien l'Élu."
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Le tournoi, les épreuves piégées, les cris des candidats... Tout n'était qu'une mise en scène."
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Je voulais qu'un seul d'entre vous extraie les artefacts pour moi. Et tu l'as fait."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Vous m'avez manipulé !"
+      },
+      {
+        "perso": "Sorcier",
+        "texte": "Merci, petit. Je reprends ce qui m'appartient."
+      },
+      {
+        "perso": "Narration",
+        "texte": "Le Sorcier reprend les trois artefacts. Il murmure quelques mots à l'oreille de Galand. Le joueur ne les entend pas."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Quoi ? Non... Ce n'est pas possible !"
+      },
+      {
+        "perso": "Narration",
+        "texte": "Le Sorcier disparaît dans un nuage de fumée noire."
+      }
+    ]
+  },
+  "epilogue_roi": {
+    "lieu": "Le château (épilogue)",
+    "personnages": [
+      "Roi",
+      "Galand"
+    ],
+    "effet": "chevalier_nomme = true (fin du jeu)",
+    "repliques": [
+      {
+        "perso": "Narration",
+        "texte": "Dans un cachot du château, le vrai roi est retrouvé ligoté. Galand est soigné par les guérisseurs."
+      },
+      {
+        "perso": "Roi",
+        "texte": "Galand... C'est bien ton nom ? J'ai tout entendu, à travers les murs."
+      },
+      {
+        "perso": "Roi",
+        "texte": "Le Sorcier a pris mon visage et mon trône. Sans toi, Spade serait tombé."
+      },
+      {
+        "perso": "Roi",
+        "texte": "Galand, fils de boulanger de Heart, je te nomme Chevalier du royaume de Spade."
+      },
+      {
+        "perso": "Roi",
+        "texte": "Pars détruire le Sorcier et rapporte les trois artefacts."
+      },
+      {
+        "perso": "Galand",
+        "texte": "J'accepte, Majesté. Je n'échouerai pas."
+      },
+      {
+        "perso": "Narration",
+        "texte": "Mais au creux de sa poitrine, une chaleur étrange palpite."
+      },
+      {
+        "perso": "Galand",
+        "texte": "Un fragment d'artefact... est resté en moi ?"
+      },
+      {
+        "perso": "Narration",
+        "texte": "FIN. (La suite : For Knight 2)"
+      }
+    ]
+  },
+  "cris_fond": {
+    "description": "Cris des candidats entendus en fond pendant les épreuves 1 et 2 (texte flottant ou audio).",
+    "ou": [
+      "MJ1_Foret",
+      "MJ2_Donjon"
+    ],
+    "mode": "texte_flottant",
+    "delai_min_s": 4.0,
+    "delai_max_s": 9.0,
+    "textes": [
+      "Argh",
+      "Ahhhhhh",
+      "Sauver-moiiiiii",
+      "Je veux pas mourir"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# Godot : fichiers temporaires et caches
+.godot/
+**/.godot/
+
+# Fichiers temporaires
+*~
+.~lock.*
