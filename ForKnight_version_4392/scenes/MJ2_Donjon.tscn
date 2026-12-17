@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/mj2_donjon.gd" id="1"]
+
+[node name="MJ2Donjon" type="Node2D"]
+script = ExtResource("1")
+id_mj = 2
+dialogue_avant = "instructeur_ysandre"
+dialogue_apres = "instructeur_ysandre_fin"
+duree_mj2 = 30.0
+recharge_artefact_1 = 2.0

@@ -1,0 +1,10 @@
+FOR KNIGHT — Équipe Dev'devy
+
+Rajo (4114) : direction, narration, dialogues
+Jonathan (4392) : programmation
+Harena (4192) : mini-jeux, game feel
+Youssi (4387) : graphismes, interface, son
+
+Moteur : Godot Engine 4.3 (licence MIT)
+Projet de départ : ilay zip Mr Rojo iny
+

@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/intro.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
+
+[node name="Intro" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "intro"
+titre = "Heart"
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(250, 280)
+
+[node name="Pere" parent="." instance=ExtResource("3")]
+position = Vector2(130, 140)
+nom_affiche = "Le père"
+dialogue_id = "intro_pere"
+couleur = Color(0.85, 0.7, 0.4, 1)
+
+[node name="Fee" parent="." instance=ExtResource("3")]
+position = Vector2(462, 160)
+nom_affiche = "La fée"
+dialogue_id = "fee_buisson"
+drapeau_requis = "pere_vu"
+message_bloque = "Une lueur danse au loin, mais tu devrais d'abord écouter ton père."
+couleur = Color(1, 1, 0.7, 1)
+lumineux = true
+
+[node name="Joueur" parent="." instance=ExtResource("2")]

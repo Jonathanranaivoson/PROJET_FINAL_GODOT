@@ -1,0 +1,162 @@
+{
+ "intro_pere": {
+  "nom": "Le père",
+  "lignes": [
+   "Viens, Galand. Assieds-toi près du four. Ce soir, je te raconte encore la légende.",
+   "Il y a longtemps, un Sorcier voulait anéantir les hommes grâce à trois artefacts d'un pouvoir sans limite.",
+   "Un mage solitaire l'a scellé. Les artefacts ont été confiés à trois magiciens, qui les ont cachés en des lieux que nul ne connaît.",
+   "Seul l'Élu pourra un jour les retrouver, pour détruire le Sorcier et ramener la prospérité.",
+   {
+    "nom": "Galand",
+    "texte": "Papa… je veux devenir chevalier. Depuis le défilé, je n'y pense que ça."
+   },
+   "Je le sais. J'en rêvais aussi, à ton âge. Puis ma jambe s'est brisée, et le rêve avec elle.",
+   {
+    "nom": "Galand",
+    "texte": "Alors apprends-moi l'escrime. Au moins pour me défendre contre les ours."
+   },
+   "Avec joie, mon garçon. Prends ce bâton. Garde, fente, esquive : on commence tout de suite.",
+   "Quand tu auras fini, va prendre l'air près du fleuve. Tu l'as bien mérité."
+  ],
+  "pose_drapeau": "pere_vu"
+ },
+ "fee_buisson": {
+  "nom": "Narrateur",
+  "lignes": [
+   "Au bord du fleuve, une lueur tremble dans un buisson.",
+   {
+    "nom": "Galand",
+    "texte": "Qui est là ?"
+   },
+   {
+    "nom": "La fée",
+    "texte": "Tu… tu brilles. Je n'avais pas senti cela depuis des siècles."
+   },
+   {
+    "nom": "La fée",
+    "texte": "Les rois de Spade m'ont toujours fait confiance. Il faut que je prévienne le roi !"
+   },
+   "Dans un éclair aveuglant, la fée disparaît.",
+   {
+    "nom": "Galand",
+    "texte": "Une fée… et elle parlait de moi ?"
+   }
+  ],
+  "pose_drapeau": "fee_vue"
+ },
+ "annonce_royale": {
+  "nom": "Le héraut",
+  "lignes": [
+   "Habitants de Spade, écoutez ! Sa Majesté organise un tournoi de trois épreuves.",
+   "Les plus braves y gagneront le titre de chevalier du royaume.",
+   {
+    "nom": "Galand",
+    "texte": "C'est ma chance. Je m'inscris !"
+   },
+   "Le tournoi commence à l'aube. Que le courage vous guide."
+  ],
+  "pose_drapeau": "intro_faite",
+  "sauvegarde": true
+ },
+ "instructeur_aubin": {
+  "nom": "Frère Aubin",
+  "lignes": [
+   "Approche, jeune homme. Première épreuve : la forêt, jusqu'à la Porte ancienne.",
+   "Les ours, les racines et les troncs se dressent sur ta route. Change de voie avec haut et bas.",
+   "Au loin… tu entends les autres candidats ? Ne t'arrête pas. Ne te retourne pas."
+  ]
+ },
+ "instructeur_aubin_fin": {
+  "nom": "Frère Aubin",
+  "lignes": [
+   "Tu as passé la Porte. Prends cet objet : il te sera utile.",
+   "Il a l'air banal, n'est-ce pas ? Garde-le près de toi, quoi qu'il arrive.",
+   {
+    "nom": "Galand",
+    "texte": "(Il est chaud entre mes doigts…)"
+   }
+  ],
+  "donne_objet": "Artefact 1"
+ },
+ "instructeur_ysandre": {
+  "nom": "Dame Ysandre",
+  "lignes": [
+   "Deuxième épreuve : le donjon. Trois rangées, des pièges, des flèches.",
+   "Chaque piège clignote une seconde avant de frapper. Lis le danger, puis change de rangée.",
+   "Ton objet pourra absorber un coup, puis il faudra deux secondes pour qu'il se recharge."
+  ]
+ },
+ "instructeur_ysandre_fin": {
+  "nom": "Dame Ysandre",
+  "lignes": [
+   "Tu es sorti vivant. Peu de candidats y parviennent.",
+   "Voici la clé qui ouvre la salle du trône. Le roi t'attend.",
+   {
+    "nom": "Galand",
+    "texte": "Et les autres candidats ?"
+   },
+   "…Ne pose pas cette question. Avance."
+  ],
+  "donne_objet": "Artefact 2"
+ },
+ "chambellan_aldric": {
+  "nom": "Chambellan Aldric",
+  "lignes": [
+   "Bienvenue dans la salle du trône, jeune Galand. Sa Majesté t'attend.",
+   "Approche, ne crains rien. La couronne a déjà tant espéré ce jour.",
+   {
+    "nom": "Galand",
+    "texte": "(Quelque chose cloche. Ce roi… ce n'est pas lui.)"
+   }
+  ]
+ },
+ "twist_sorcier": {
+  "nom": "Le Faux Roi",
+  "lignes": [
+   {
+    "nom": "Galand",
+    "texte": "Vous n'êtes pas le roi."
+   },
+   "Quelle perspicacité. Je suis las de ce déguisement.",
+   "Le roi s'enveloppe d'une ombre violette : sous la couronne, le Sorcier.",
+   {
+    "nom": "Le Sorcier",
+    "texte": "Voyons si tu es bien celui que j'attends."
+   },
+   "Il lance un trait de magie. Au contact de Galand, le troisième artefact jaillit et lui revient."
+  ]
+ },
+ "twist_sorcier_fin": {
+  "nom": "Le Sorcier",
+  "lignes": [
+   "Ton pouvoir est donc réel. Ils t'ont protégé, tous les trois.",
+   "Le tournoi, les épreuves, les cris : tout n'était qu'une mise en scène pour que l'Élu extraie les artefacts à ma place.",
+   {
+    "nom": "Galand",
+    "texte": "Vous… vous nous avez tous sacrifiés !"
+   },
+   "Merci, Élu. Maintenant, rends-les-moi.",
+   "Le Sorcier reprend les trois artefacts. Puis il se penche et murmure un secret… que personne n'entend.",
+   "Il disparaît dans un éclair."
+  ]
+ },
+ "epilogue_roi": {
+  "nom": "Le vrai roi",
+  "lignes": [
+   "Les gardes ont retrouvé le roi, ligoté dans une cave. Il est affaibli, mais vivant.",
+   "Jeune homme, tu as fait ce que mes chevaliers n'ont pas pu faire. Agenouille-toi.",
+   "Par le pouvoir qui m'est confié, je te nomme chevalier du royaume de Spade.",
+   {
+    "nom": "Galand",
+    "texte": "Je jure de détruire le Sorcier et de rapporter les artefacts."
+   },
+   "Un éclat de lumière brille sous la tunique de Galand : un fragment d'artefact est resté en lui.",
+   {
+    "nom": "Galand",
+    "texte": "(Alors ce n'est pas fini…)"
+   }
+  ],
+  "pose_drapeau": "chevalier_nomme",
+  "sauvegarde": true
+ }
+}
