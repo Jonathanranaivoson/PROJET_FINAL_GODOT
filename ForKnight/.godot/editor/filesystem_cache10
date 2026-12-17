@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1797398779
+::res://::1797405572
 LISEZMOI.md::TextFile::-1::1797191063::0::1::::<><><>0<>0<><>::
 ::res://dialogues/::1797191022
 dialogues.json::JSON::-1::1797191022::0::1::::<><><>0<>0<><>::
@@ -12,15 +12,17 @@ lieu_2_riviere.tscn::PackedScene::-1::1797191022::0::1::::<><><>0<>0<><>::res://
 lieu_3_colline.tscn::PackedScene::-1::1797191022::0::1::::<><><>0<>0<><>::res://scripts/lieu.gd<>res://scenes/joueur.tscn<>res://scenes/pnj.tscn<>res://scenes/sortie.tscn<>res://scenes/borne.tscn
 pnj.tscn::PackedScene::-1::1797191022::0::1::::<><><>0<>0<><>::res://scripts/pnj.gd
 sortie.tscn::PackedScene::-1::1797191022::0::1::::<><><>0<>0<><>::res://scripts/sortie.gd
-::res://scenes/minijeux/::1797191022
+::res://scenes/minijeux/::1797405447
+minijeu_foret.tscn::PackedScene::5903136938545385217::1797405447::0::1::::<><><>0<>0<><>::
 minijeu_tri.tscn::PackedScene::-1::1797191022::0::1::::<><><>0<>0<><>::res://scripts/minijeu_tri.gd
-::res://scripts/::1797335012
+::res://scripts/::1797405394
 dialogue.gd::GDScript::658960008419730908::1797190955::0::1::::<>CanvasLayer<><>0<>0<><>::
 game_state.gd::GDScript::4341884153000857645::1797190944::0::1::::<>Node<><>0<>0<><>::
 interactif.gd::GDScript::6764370124129793777::1797190963::0::1::::Interactif<>Area2D<><>0<>0<><>::
 joueur.gd::GDScript::424142383482441643::1797190959::0::1::::Joueur<>CharacterBody2D<><>0<>0<><>::
 lieu.gd::GDScript::7729321841969193387::1797191047::0::1::::Lieu<>Node2D<><>0<>0<><>::
 minijeu.gd::GDScript::7546157195389967583::1797190982::0::1::::Minijeu<>Node2D<><>0<>0<><>::
+minijeu_foret.gd::GDScript::6189727671973107883::1797403735::0::1::::<>Minijeu<><>0<>0<><>::
 minijeu_tri.gd::GDScript::7979843317668028591::1797190989::0::1::::<>Minijeu<><>0<>0<><>::
 pnj.gd::GDScript::2545920199458906111::1797190965::0::1::::Pnj<>Interactif<><>0<>0<><>::
 sortie.gd::GDScript::2658993458703331417::1797190969::0::1::::Sortie<>Area2D<><>0<>0<><>::
