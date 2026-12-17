@@ -32,6 +32,10 @@ signal fini(reussi: bool, score: int)
 @export_range(0.0, 2.0, 0.1) var intensite_tremblement := 1.0
 ## Dernier coup : temps (s) où la scène reste figée, pour voir ce qui nous a battus.
 @export_range(0.0, 1.0, 0.05) var duree_coup_fatal := 0.25
+## Victoire : durée (s) du ralenti doré avant « Épreuve réussie ! ».
+@export_range(0.0, 2.0, 0.05) var duree_victoire := 0.9
+## Le chrono bat et fait « tic » pendant les dernières secondes. 0 = jamais.
+@export_range(0, 10) var secondes_tension := 5
 ## Après un échec : durée (s) de l'écran « Épreuve ratée », de chaque fondu, puis du « Partez ! ».
 ## Total avec les valeurs par défaut : environ 1,5 s avant de rejouer.
 @export_range(0.2, 2.0, 0.05) var duree_echec := 0.5
@@ -60,6 +64,11 @@ var impact_hud := ImpactFeel.new()
 
 var _pause_impact := 0.0
 var _coeur_perdu := -1
+## Vrai si la fin du chrono est une bonne nouvelle (MJ3 : il faut tenir jusqu'au bout).
+var chrono_favorable := false
+var _elan := 0.0                 # 1 -> 0 pendant le ralenti de victoire
+var _battement := 0.0            # 1 -> 0 à chaque « tic » du chrono
+var _derniere_seconde := -1
 var _t_coeur := 1.0
 
 var _voie_memorisee := 0
@@ -146,7 +155,7 @@ func _hud_commun(ci: CanvasItem) -> void:
 	ci.draw_rect(Rect2(0, 0, 640, 30), Color(0.05, 0.04, 0.1, 0.75))
 	dessiner_coeurs(ci, Vector2(8, 8), vies, vies_max)
 	_dessiner_coeur_perdu(ci)
-	dessiner_chrono(ci, Vector2(290, 6), temps_restant)
+	_dessiner_chrono_vivant(ci)
 	_dessiner_hud(ci)
 	if _flash > 0.0:
 		ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.9, 0.1, 0.1, 0.3 * _flash))
@@ -156,7 +165,11 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 3.0)
 	_t_coeur = minf(1.0, _t_coeur + delta * 3.0)
 	_pause_impact = maxf(0.0, _pause_impact - delta)
-	impact.maj(temps_jeu(delta), _defilement_decor())
+	_elan = maxf(0.0, _elan - delta / maxf(duree_victoire, 0.01))
+	_battement = maxf(0.0, _battement - delta * 3.5)
+	_surveiller_chrono()
+	# Pendant le ralenti de victoire, les particules tombent deux fois moins vite.
+	impact.maj(temps_jeu(delta) * (0.5 if _elan > 0.0 else 1.0), _defilement_decor())
 	impact_hud.maj(delta)
 	transform = impact.transformation_ecran(Vector2(640, 360))
 	if has_meta("hud"):
@@ -172,6 +185,55 @@ func _defilement_decor() -> float:
 ## Temps à utiliser dans la logique du mini-jeu : 0 pendant une micro-pause d'impact.
 func temps_jeu(delta: float) -> float:
 	return 0.0 if _pause_impact > 0.0 else delta
+
+
+## Un « tic » par seconde à la fin du chrono. Plus aigu quand la fin approche.
+func _surveiller_chrono() -> void:
+	if not actif:
+		return
+	var s := int(ceil(temps_restant))
+	if s != _derniere_seconde and s >= 1 and s <= secondes_tension:
+		_battement = 1.0
+		Sons.jouer("tic", 1.0 + 0.08 * (secondes_tension - s))
+	_derniere_seconde = s
+
+
+func _dessiner_chrono_vivant(ci: CanvasItem) -> void:
+	var centre := Vector2(320, 15)
+	var zoom := 1.0 + 0.45 * _battement * _battement
+	ci.draw_set_transform(centre, 0.0, Vector2(zoom, zoom))
+	dessiner_chrono(ci, Vector2(290, 6) - centre, temps_restant, Color("e8c25a") if chrono_favorable else Color("ff6b6b"))
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Esquive de justesse : petit retour agréable, sans effet sur le score.
+func esquive_juste(position_heros: Vector2) -> void:
+	impact.onde(position_heros, Color("ffe9a8"), 10.0, 30.0)
+	impact.texte(position_heros + Vector2(0, -20), "Ouf !", Color("ffe9a8"))
+	Sons.jouer("frole", randf_range(0.95, 1.08))
+
+
+## À redéfinir : position de Galand à l'écran (centre de la fête de victoire).
+func _position_heros() -> Vector2:
+	return Vector2(320, 180)
+
+
+## À redéfinir si besoin : au moment exact de la victoire.
+func _debut_victoire() -> void:
+	pass
+
+
+## Victoire : onde et éclats dorés, au ralenti.
+func _feter() -> void:
+	var centre := _position_heros()
+	var ors := [Color("e8c25a"), Color("fff2c0"), Color("c9a23c")]
+	_elan = 1.0
+	impact.secouer(0.45)
+	impact.flasher(Color("fff2c0"))
+	impact.onde(centre, ors[0], 14.0, 110.0)
+	impact.onde(centre, ors[1], 8.0, 60.0)
+	impact.debris(centre, ors, 36, 240.0)
+	_debut_victoire()
 
 
 ## Le coeur perdu grossit et s'efface pendant que ses morceaux tombent.
@@ -257,10 +319,12 @@ func terminer(reussi: bool, score: int) -> void:
 	actif = false
 	fini.emit(reussi, score)
 	if reussi:
+		_feter()
+		await get_tree().create_timer(0.1 if bot_test else duree_victoire).timeout
 		await _apres_victoire()
 		Sons.jouer("reussite")
 		_afficher_resultat(true)
-		await get_tree().create_timer(0.3 if bot_test else 1.6).timeout
+		await get_tree().create_timer(0.3 if bot_test else 1.2).timeout
 		if dialogue_apres != "":
 			await Dialogue.jouer(dialogue_apres)
 		GameState.valider_mj(id_mj, score)   # drapeaux du contrat + sauvegarde auto
@@ -290,6 +354,11 @@ func _afficher_resultat(reussi: bool) -> void:
 	_label_titre.add_theme_color_override("font_color", Color("e8c25a") if reussi else Color("ff6b6b"))
 	_label_centre.text = "" if reussi else "On recommence tout de suite !"
 	_couche_texte.move_child(fond, 0)
+	# Le titre « claque » : il arrive gros puis se pose.
+	_label_titre.pivot_offset = _label_titre.size / 2.0
+	_label_titre.scale = Vector2.ONE * (1.7 if reussi else 1.25)
+	create_tween().tween_property(_label_titre, "scale", Vector2.ONE, 0.35 if reussi else 0.15) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # --- Aides de dessin pour l'interface ----------------------------------------
@@ -306,7 +375,7 @@ static func _dessiner_un_coeur(ci: CanvasItem, p: Vector2, c: Color) -> void:
 	ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 6), p + Vector2(14, 6), p + Vector2(7, 14)]), c)
 
 
-static func dessiner_chrono(ci: CanvasItem, pos: Vector2, restant: float) -> void:
+static func dessiner_chrono(ci: CanvasItem, pos: Vector2, restant: float, couleur_fin := Color("ff6b6b")) -> void:
 	var s := int(ceil(maxf(restant, 0.0)))
-	var c := Color.WHITE if restant > 10.0 else Color("ff6b6b")
+	var c := Color.WHITE if restant > 10.0 else couleur_fin
 	ci.draw_string(ThemeDB.fallback_font, pos + Vector2(0, 16), "%d s" % s, HORIZONTAL_ALIGNMENT_CENTER, 60, 16, c)

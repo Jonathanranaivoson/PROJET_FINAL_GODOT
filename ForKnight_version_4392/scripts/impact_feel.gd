@@ -15,6 +15,7 @@ extends RefCounted
 const AMPLITUDE := 7.0
 const DUREE_DEBRIS := 0.55
 const DUREE_ONDE := 0.35
+const DUREE_TEXTE := 0.6
 const DUREE_FLASH := 0.16
 
 ## 0 = pas de tremblement (confort / accessibilité), 1 = normal.
@@ -26,6 +27,7 @@ var _flash := 0.0
 var _couleur_flash := Color.WHITE
 var _debris: Array[Dictionary] = []
 var _ondes: Array[Dictionary] = []
+var _textes: Array[Dictionary] = []
 
 
 ## defilement : vitesse du décor (px/s), pour que les débris restent dans le décor.
@@ -42,6 +44,9 @@ func maj(delta: float, defilement := 0.0) -> void:
 	for o in _ondes:
 		o["t"] += delta
 	_ondes = _ondes.filter(func(o): return o["t"] < DUREE_ONDE)
+	for x in _textes:
+		x["t"] += delta
+	_textes = _textes.filter(func(x): return x["t"] < DUREE_TEXTE)
 
 
 func secouer(force: float) -> void:
@@ -68,6 +73,11 @@ func debris(position: Vector2, couleurs: Array, nombre := 12, vitesse := 150.0) 
 
 func onde(position: Vector2, couleur: Color, rayon_debut: float, rayon_fin: float) -> void:
 	_ondes.append({"p": position, "c": couleur, "r0": rayon_debut, "r1": rayon_fin, "t": 0.0})
+
+
+## Petit mot qui monte et s'efface (« Ouf ! »).
+func texte(position: Vector2, mot: String, couleur: Color) -> void:
+	_textes.append({"p": position, "mot": mot, "c": couleur, "t": 0.0})
 
 
 ## Couleur à utiliser pour dessiner Galand : `c`, ou la couleur du flash juste après un impact.
@@ -100,3 +110,9 @@ func dessiner(ci: CanvasItem) -> void:
 		var c: Color = o["c"]
 		c.a *= 1.0 - k
 		ci.draw_arc(o["p"], lerpf(o["r0"], o["r1"], lisse), 0.0, TAU, 40, c, 1.0 + 4.0 * (1.0 - k))
+	for x in _textes:
+		var k := float(x["t"]) / DUREE_TEXTE
+		var c: Color = x["c"]
+		c.a *= minf(1.0, 2.0 - k * 2.0)
+		ci.draw_string(ThemeDB.fallback_font, x["p"] + Vector2(-40, -14.0 * k), x["mot"],
+				HORIZONTAL_ALIGNMENT_CENTER, 80, 11, c)

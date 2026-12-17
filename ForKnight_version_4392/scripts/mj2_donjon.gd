@@ -25,6 +25,8 @@ extends Minijeu
 
 const LIGNES_Y := [112.0, 180.0, 248.0]
 const X_HEROS := 90.0
+## Esquive « de justesse » : le danger aurait frappé dans moins de ce temps (s).
+const DELAI_JUSTESSE := 0.38
 const BLEU := Color("6ab8ff")
 ## Couleurs des débris selon le danger.
 const DEBRIS := {
@@ -132,14 +134,19 @@ func _demarrer() -> void:
 func _changer_voie(delta_voie: int) -> void:
 	var n := clampi(voie + delta_voie, 0, 2)
 	if n != voie:
+		_reperer_esquive()   # avant de quitter la voie
 		voie = n
 		_en_mouvement = true
 		feel.poussiere(Vector2(X_HEROS, _y), Vector2(-1.0, -delta_voie))
-		Sons.jouer("esquive")
+		Sons.jouer("esquive", randf_range(0.94, 1.06))
 	else:
 		# Déjà au bord : petit rebond, pour que la touche ait toujours une réponse.
 		feel.rebondir(Vector2(0, delta_voie))
 		Sons.jouer("bord")
+
+
+func _position_heros() -> Vector2:
+	return Vector2(X_HEROS, _y)
 
 
 ## Fait glisser Galand vers sa voie. Même durée quel que soit le nombre d'images par seconde.
@@ -151,7 +158,7 @@ func _glisser(delta: float, defilement: float) -> void:
 		_en_mouvement = false
 		feel.arriver()
 		feel.poussiere(Vector2(X_HEROS, LIGNES_Y[voie]), Vector2.LEFT, 3)
-	feel.maj(delta, Vector2(0, vy), 1.0 if actif else 0.0, defilement)
+	feel.maj(delta, Vector2(0, vy), 1.0 if actif or _elan > 0.0 else 0.0, defilement)
 
 
 func _process(delta: float) -> void:
@@ -162,6 +169,7 @@ func _process(delta: float) -> void:
 		f["t"] += delta
 	_flottants = _flottants.filter(func(f): return f["t"] < 0.9)
 	if not actif:
+		_d += _defilement_decor() * delta
 		return
 	_t += delta
 	_d = _vitesse * _t
@@ -213,9 +221,27 @@ func _rect_danger(e: Dictionary) -> Rect2:
 	return Rect2(x - 18, y - 3, 36, 6)
 
 
+## Instant où le danger commence à toucher la position de Galand.
+func _instant_choc(e: Dictionary) -> float:
+	if e["type"] == "pique":
+		return e["x"] / _vitesse - 0.2
+	return e["t_choc"] - 0.07
+
+
+## Marque les dangers imminents sur la rangée que Galand est en train de quitter.
+func _reperer_esquive() -> void:
+	for e in _evenements:
+		var reste := _instant_choc(e) - _t
+		if e["voie"] == voie and not e["touche"] and reste > -0.05 and reste < DELAI_JUSTESSE:
+			e["frole"] = true
+
+
 func _verifier_collisions() -> void:
 	var hero := Rect2(X_HEROS - 8, _y - 9, 16, 18)
 	for e in _evenements:
+		if e.get("frole", false) and not e["touche"] and _t > _instant_choc(e) + (0.42 if e["type"] == "pique" else 0.16):
+			e["frole"] = false
+			esquive_juste(Vector2(X_HEROS, _y))
 		if e["touche"] or _phase(e) != "actif":
 			continue
 		if _rect_danger(e).intersects(hero):
@@ -226,7 +252,7 @@ func _verifier_collisions() -> void:
 
 
 func _defilement_decor() -> float:
-	return _vitesse if actif else 0.0
+	return _vitesse if actif else _vitesse * 0.15 * _elan   # victoire : fin de course au ralenti
 
 
 ## Le bouclier absorbe : onde et éclats bleus, choc léger. Doit rester agréable.

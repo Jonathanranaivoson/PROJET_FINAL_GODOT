@@ -27,6 +27,8 @@ const DEBRIS := {
 	"racine": [Color("6b4a2a"), Color("8c6640")],
 	"arbre": [Color("3a2614"), Color("2a6a30"), Color("4a9a50")],
 }
+## Esquive « de justesse » : l'obstacle était à moins de cette distance (px).
+const DISTANCE_JUSTESSE := 42.0
 const CRIS := ["Argh !", "Ahhhhhh !", "Sauvez-moiiiiii !", "Je veux pas mourir !"]
 
 var voie := 1
@@ -111,14 +113,19 @@ func _demarrer() -> void:
 func _changer_voie(delta_voie: int) -> void:
 	var n := clampi(voie + delta_voie, 0, 2)
 	if n != voie:
+		_reperer_esquive()   # avant de quitter la voie
 		voie = n
 		_en_mouvement = true
 		feel.poussiere(Vector2(X_HEROS, _y), Vector2(-1.0, -delta_voie))
-		Sons.jouer("esquive")
+		Sons.jouer("esquive", randf_range(0.94, 1.06))
 	else:
 		# Déjà au bord : petit rebond, pour que la touche ait toujours une réponse.
 		feel.rebondir(Vector2(0, delta_voie))
 		Sons.jouer("bord")
+
+
+func _position_heros() -> Vector2:
+	return Vector2(X_HEROS, _y)
 
 
 ## Fait glisser Galand vers sa voie. Même durée quel que soit le nombre d'images par seconde.
@@ -130,7 +137,7 @@ func _glisser(delta: float, defilement: float) -> void:
 		_en_mouvement = false
 		feel.arriver()
 		feel.poussiere(Vector2(X_HEROS, LIGNES_Y[voie]), Vector2.LEFT, 3)
-	feel.maj(delta, Vector2(0, vy), 1.0 if actif else 0.0, defilement)
+	feel.maj(delta, Vector2(0, vy), 1.0 if actif or _elan > 0.0 else 0.0, defilement)
 
 
 func _process(delta: float) -> void:
@@ -140,6 +147,7 @@ func _process(delta: float) -> void:
 	_glisser(delta, _defilement_decor())
 	_mettre_a_jour_cris(delta)
 	if not actif:
+		_d += _defilement_decor() * delta
 		return
 	if bot_test:
 		_bot()
@@ -161,7 +169,7 @@ func _process(delta: float) -> void:
 
 func _defilement_decor() -> float:
 	if not actif:
-		return 0.0
+		return _vitesse * 0.6 * _elan   # victoire : Galand franchit la porte au ralenti
 	return _vitesse * (ralentissement if _ralenti > 0.0 else 1.0)
 
 
@@ -176,12 +184,23 @@ func _rect_obstacle(o: Dictionary) -> Rect2:
 	return Rect2(ecran - 11, y - 13, 22, 26)
 
 
+## Marque les obstacles tout proches sur la voie que Galand est en train de quitter.
+func _reperer_esquive() -> void:
+	for o in _obstacles:
+		var ecart := _rect_obstacle(o).position.x - (X_HEROS + 8.0)
+		if o["voie"] == voie and not o["touche"] and ecart > -8.0 and ecart < DISTANCE_JUSTESSE:
+			o["frole"] = true
+
+
 func _verifier_collisions() -> void:
 	var hero := Rect2(X_HEROS - 8, _y - 9, 16, 18)
 	for o in _obstacles:
 		if o["touche"]:
 			continue
 		var r := _rect_obstacle(o)
+		if o.get("frole", false) and r.end.x < X_HEROS - 8.0:
+			o["frole"] = false
+			esquive_juste(Vector2(X_HEROS, _y))
 		if r.end.x < 0.0 or r.position.x > 640.0:
 			continue
 		if r.intersects(hero):
