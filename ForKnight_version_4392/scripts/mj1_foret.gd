@@ -19,10 +19,19 @@ extends Minijeu
 
 const LIGNES_Y := [112.0, 180.0, 248.0]
 const X_HEROS := 90.0
+## Vivacité du changement de voie (18,6 = même vitesse que l'ancien réglage à 60 images/s).
+const REACTIVITE := 18.6
+## Couleurs des débris selon l'obstacle heurté.
+const DEBRIS := {
+	"ours": [Color("5a3a22"), Color("7a5434"), Color("f2e3b5")],
+	"racine": [Color("6b4a2a"), Color("8c6640")],
+	"arbre": [Color("3a2614"), Color("2a6a30"), Color("4a9a50")],
+}
 const CRIS := ["Argh !", "Ahhhhhh !", "Sauvez-moiiiiii !", "Je veux pas mourir !"]
 
 var voie := 1
 var _y := 180.0
+var _en_mouvement := false        # vrai pendant le passage d'une voie à l'autre
 var _d := 0.0                    # distance parcourue
 var _vitesse := 100.0
 var _ralenti := 0.0
@@ -80,25 +89,55 @@ func _voies_accessibles(avant: Array, apres: Array) -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
-	if not actif:
-		return
+	var sens := 0
 	if event.is_action_pressed("haut"):
-		_changer_voie(-1)
+		sens = -1
 	elif event.is_action_pressed("bas"):
-		_changer_voie(1)
+		sens = 1
+	if sens == 0:
+		return
+	if actif:
+		_changer_voie(sens)
+	elif not Dialogue.actif:
+		memoriser_voie(sens)
+
+
+func _demarrer() -> void:
+	var sens := voie_memorisee()
+	if sens != 0:
+		_changer_voie(sens)
 
 
 func _changer_voie(delta_voie: int) -> void:
 	var n := clampi(voie + delta_voie, 0, 2)
 	if n != voie:
 		voie = n
+		_en_mouvement = true
+		feel.poussiere(Vector2(X_HEROS, _y), Vector2(-1.0, -delta_voie))
 		Sons.jouer("esquive")
+	else:
+		# Déjà au bord : petit rebond, pour que la touche ait toujours une réponse.
+		feel.rebondir(Vector2(0, delta_voie))
+		Sons.jouer("bord")
+
+
+## Fait glisser Galand vers sa voie. Même durée quel que soit le nombre d'images par seconde.
+func _glisser(delta: float, defilement: float) -> void:
+	var avant := _y
+	_y = lerpf(LIGNES_Y[voie], _y, exp(-REACTIVITE * delta))
+	var vy := (_y - avant) / maxf(delta, 0.0001)
+	if _en_mouvement and absf(_y - LIGNES_Y[voie]) < 4.0:
+		_en_mouvement = false
+		feel.arriver()
+		feel.poussiere(Vector2(X_HEROS, LIGNES_Y[voie]), Vector2.LEFT, 3)
+	feel.maj(delta, Vector2(0, vy), 1.0 if actif else 0.0, defilement)
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	delta = temps_jeu(delta)   # 0 pendant une micro-pause d'impact
 	_t += delta
-	_y = lerpf(_y, LIGNES_Y[voie], minf(1.0, delta * 16.0))
+	_glisser(delta, _defilement_decor())
 	_mettre_a_jour_cris(delta)
 	if not actif:
 		return
@@ -118,6 +157,12 @@ func _process(delta: float) -> void:
 	elif temps_restant <= 0.0:
 		temps_restant = 0.0
 		terminer(false, 0)
+
+
+func _defilement_decor() -> float:
+	if not actif:
+		return 0.0
+	return _vitesse * (ralentissement if _ralenti > 0.0 else 1.0)
 
 
 func _rect_obstacle(o: Dictionary) -> Rect2:
@@ -142,7 +187,7 @@ func _verifier_collisions() -> void:
 		if r.intersects(hero):
 			o["touche"] = true
 			_ralenti = duree_ralentissement
-			if perdre_vie():
+			if perdre_vie(r.get_center(), DEBRIS[o["type"]]):
 				terminer(false, 0)
 				return
 
@@ -231,9 +276,13 @@ func _draw() -> void:
 				draw_rect(r, Color("3a2614"))
 				draw_circle(r.get_center() + Vector2(0, -4), 12, Color("2a6a30"))
 	# Galand (provisoire)
-	draw_rect(Rect2(X_HEROS - 6, _y - 4, 12, 13), Color("3a6ea5"))
-	draw_circle(Vector2(X_HEROS, _y - 8), 5, Color("f1c27d"))
-	draw_rect(Rect2(X_HEROS + 5, _y - 2, 9, 2), Color("c9c6d8"))
+	feel.dessiner_poussiere(self)
+	draw_set_transform_matrix(feel.transformation(Vector2(X_HEROS, _y)))
+	draw_rect(Rect2(-6, -4, 12, 13), impact.teinte(Color("3a6ea5")))
+	draw_circle(Vector2(0, -8), 5, impact.teinte(Color("f1c27d")))
+	draw_rect(Rect2(5, -2, 9, 2), Color("c9c6d8"))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	impact.dessiner(self)
 	# Cris de fond (candidats)
 	for c in _cris:
 		var a := clampf(1.0 - float(c["t"]) / 2.2, 0.0, 1.0) * 0.8

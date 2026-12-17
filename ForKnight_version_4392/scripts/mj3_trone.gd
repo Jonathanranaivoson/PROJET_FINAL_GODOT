@@ -18,6 +18,9 @@ extends Minijeu
 ## Court délai d'invulnérabilité après un coup du boss (0 = aucune).
 @export var invulnerabilite := 0.8
 @export var avertissement := 0.9
+## Durée (s) pour atteindre la pleine vitesse, puis pour s'arrêter. 0 = instantané.
+@export_range(0.0, 0.3, 0.01) var duree_acceleration := 0.06
+@export_range(0.0, 0.3, 0.01) var duree_freinage := 0.05
 
 const ARENE := Rect2(100, 56, 440, 270)
 const POS_SORCIER := Vector2(320, 96)
@@ -25,6 +28,8 @@ const RAYON_HEROS := 6.0
 const ORDRE := ["orbes", "croix", "pluie", "balayage", "orbes", "pluie", "croix", "balayage"]
 
 var pos := Vector2(320, 280)
+var _vit := Vector2.ZERO              # vitesse actuelle de Galand
+var _prochain_pas := 0.0
 
 var _t := 0.0                         # temps de la phase jouable
 var _dangers: Array[Dictionary] = []
@@ -107,7 +112,11 @@ func _apres_victoire() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	delta = temps_jeu(delta)   # 0 pendant une micro-pause d'impact
 	_flash_blanc = maxf(0.0, _flash_blanc - delta * 2.0)
+	if not actif:
+		_vit = Vector2.ZERO
+	_animer_heros(delta)
 	if not actif:
 		return
 	_t += delta
@@ -118,7 +127,9 @@ func _process(delta: float) -> void:
 	_dangers = _dangers.filter(func(d): return _t < _fin_danger(d))
 	if _invul <= 0.0 and _touche_en(pos, RAYON_HEROS, _t):
 		_invul = invulnerabilite
-		if perdre_vie():
+		var orbe := _briser_orbes()
+		var recul := (pos - orbe).normalized() if orbe.is_finite() else Vector2.DOWN
+		if perdre_vie(pos, [Color("c080ff"), Color("e8d0ff"), Color("7a3ac0")], recul):
 			terminer(false, 0)
 			return
 	# Exception du contrat : chrono à 0 avec au moins 1 vie = victoire de la phase.
@@ -132,9 +143,24 @@ func _deplacer(delta: float) -> void:
 	if bot_test:
 		_bot()
 		dir = _bot_dir
-	pos += dir * vitesse_heros * delta
-	pos.x = clampf(pos.x, ARENE.position.x + 8, ARENE.end.x - 8)
-	pos.y = clampf(pos.y, ARENE.position.y + 8, ARENE.end.y - 8)
+	_vit = Joueur.accelerer(_vit, dir * vitesse_heros, vitesse_heros, duree_acceleration, duree_freinage, delta)
+	var voulue := pos + _vit * delta
+	pos.x = clampf(voulue.x, ARENE.position.x + 8, ARENE.end.x - 8)
+	pos.y = clampf(voulue.y, ARENE.position.y + 8, ARENE.end.y - 8)
+	# Contre un mur, la vitesse retombe à zéro : on repart sans retard dans l'autre sens.
+	if pos.x != voulue.x:
+		_vit.x = 0.0
+	if pos.y != voulue.y:
+		_vit.y = 0.0
+
+
+func _animer_heros(delta: float) -> void:
+	var allure := clampf(_vit.length() / vitesse_heros, 0.0, 1.0)
+	feel.maj(delta, Vector2.ZERO, allure, 0.0, _vit.x / vitesse_heros * 0.16)
+	_prochain_pas -= delta
+	if allure > 0.8 and _prochain_pas <= 0.0:
+		_prochain_pas = 0.2
+		feel.poussiere(pos, -_vit.normalized(), 2)
 
 
 # --- Attaques du Sorcier ----------------------------------------------------------
@@ -239,6 +265,17 @@ func _touche_en(p: Vector2, r: float, tt: float) -> bool:
 	return false
 
 
+## Les orbes qui viennent de toucher Galand éclatent. Retourne la position de l'une d'elles.
+func _briser_orbes() -> Vector2:
+	var trouvee := Vector2.INF
+	for d in _dangers:
+		if d["k"] == "orbe" and _t >= d["t0"] and _orbe_pos(d, _t).distance_to(pos) < RAYON_HEROS + 6.0:
+			trouvee = _orbe_pos(d, _t)
+			d["brisee"] = true
+	_dangers = _dangers.filter(func(d): return not d.get("brisee", false))
+	return trouvee
+
+
 func _bot() -> void:
 	var meilleur := Vector2.ZERO
 	var meilleur_score := 1.0e9
@@ -296,10 +333,14 @@ func _draw() -> void:
 		draw_circle(Vector2(157, 144), 6, Color("e0b080"))
 		draw_string(ThemeDB.fallback_font, Vector2(112, 140), "Chambellan Aldric", HORIZONTAL_ALIGNMENT_CENTER, 90, 9, Color("e0e0e0"))
 	# Galand
-	var visible_h := _invul <= 0.0 or int(_t * 16.0) % 2 == 0
+	var visible_h := _invul <= 0.0 or impact.flash_actif() or int(_t * 16.0) % 2 == 0
+	feel.dessiner_poussiere(self)
 	if visible_h:
-		draw_rect(Rect2(pos.x - 6, pos.y - 4, 12, 13), Color("3a6ea5"))
-		draw_circle(pos + Vector2(0, -8), 5, Color("f1c27d"))
+		draw_set_transform_matrix(feel.transformation(pos))
+		draw_rect(Rect2(-6, -4, 12, 13), impact.teinte(Color("3a6ea5")))
+		draw_circle(Vector2(0, -8), 5, impact.teinte(Color("f1c27d")))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	impact.dessiner(self)
 	for k in 3:
 		if _anneaux > float(k) / 3.0 * 0.99 and _anneaux > 0.0:
 			var ang := _t * 3.0 + float(k) * TAU / 3.0 + Time.get_ticks_msec() * 0.003

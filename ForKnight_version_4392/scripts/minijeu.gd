@@ -7,7 +7,8 @@ extends Node2D
 ##   - dialogue de l'instructeur avant l'épreuve (une fois par session) ;
 ##   - décompte « Prêt ? », interface (cœurs, chrono) ;
 ##   - fin : réussite -> dialogue de récompense, drapeaux du contrat + sauvegarde
-##     automatique, puis étape suivante ; échec -> relance immédiate de l'épreuve.
+##     automatique, puis étape suivante ; échec -> relance rapide de l'épreuve (sans
+##     réafficher la consigne).
 ##
 ## Un mini-jeu redéfinit : _construire(), _demarrer(), _dessiner_hud(ci), et appelle
 ## terminer(reussi, score). Pour le tester seul : ouvrir sa scène et F6.
@@ -24,6 +25,23 @@ signal fini(reussi: bool, score: int)
 @export var dialogue_avant := ""
 @export var dialogue_apres := ""
 
+@export_group("Game feel")
+## Micro-pause (s) du jeu quand Galand prend un coup. 0 = aucune. Le chrono s'arrête aussi.
+@export_range(0.0, 0.2, 0.01) var pause_coup := 0.06
+## Tremblement de l'écran : 0 = aucun, 1 = normal.
+@export_range(0.0, 2.0, 0.1) var intensite_tremblement := 1.0
+## Dernier coup : temps (s) où la scène reste figée, pour voir ce qui nous a battus.
+@export_range(0.0, 1.0, 0.05) var duree_coup_fatal := 0.25
+## Après un échec : durée (s) de l'écran « Épreuve ratée », de chaque fondu, puis du « Partez ! ».
+## Total avec les valeurs par défaut : environ 1,5 s avant de rejouer.
+@export_range(0.2, 2.0, 0.05) var duree_echec := 0.5
+@export_range(0.05, 0.5, 0.05) var duree_fondu_relance := 0.2
+@export_range(0.0, 1.0, 0.05) var duree_partez_relance := 0.35
+## Un changement de voie demandé juste avant le départ reste valable ce temps-là (s).
+@export_range(0.0, 0.4, 0.01) var memoire_touche := 0.2
+## 0 = aucun effet visuel sur Galand, 1 = normal, 2 = très cartoon.
+@export_range(0.0, 2.0, 0.1) var intensite_feel := 1.0
+
 ## Vrai pendant que le joueur peut jouer.
 var actif := false
 var vies := 3
@@ -31,6 +49,21 @@ var temps_restant := 0.0
 ## Mis à vrai par les scripts de test : un robot joue à la place du joueur.
 var bot_test := false
 
+## Scène à relancer en version courte après un échec ("" = départ normal).
+static var _relance := ""
+
+## Animation de Galand (voir galand_feel.gd).
+var feel := GalandFeel.new()
+## Impacts dans la scène et dans l'interface (voir impact_feel.gd).
+var impact := ImpactFeel.new()
+var impact_hud := ImpactFeel.new()
+
+var _pause_impact := 0.0
+var _coeur_perdu := -1
+var _t_coeur := 1.0
+
+var _voie_memorisee := 0
+var _instant_memorise := -1000000
 var _termine := false
 var _couche_texte: CanvasLayer
 var _label_titre: Label
@@ -40,6 +73,8 @@ var _flash := 0.0
 
 func _ready() -> void:
 	vies = vies_max
+	feel.intensite = intensite_feel
+	impact.tremblement = intensite_tremblement
 	Dialogue.auto_avance = bot_test
 	RenderingServer.set_default_clear_color(Color("0d0b17"))
 	_creer_interface()
@@ -110,6 +145,7 @@ func _creer_label(taille: int, couleur: Color, y: float) -> Label:
 func _hud_commun(ci: CanvasItem) -> void:
 	ci.draw_rect(Rect2(0, 0, 640, 30), Color(0.05, 0.04, 0.1, 0.75))
 	dessiner_coeurs(ci, Vector2(8, 8), vies, vies_max)
+	_dessiner_coeur_perdu(ci)
 	dessiner_chrono(ci, Vector2(290, 6), temps_restant)
 	_dessiner_hud(ci)
 	if _flash > 0.0:
@@ -118,12 +154,43 @@ func _hud_commun(ci: CanvasItem) -> void:
 
 func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 3.0)
+	_t_coeur = minf(1.0, _t_coeur + delta * 3.0)
+	_pause_impact = maxf(0.0, _pause_impact - delta)
+	impact.maj(temps_jeu(delta), _defilement_decor())
+	impact_hud.maj(delta)
+	transform = impact.transformation_ecran(Vector2(640, 360))
 	if has_meta("hud"):
 		(get_meta("hud") as Control).queue_redraw()
 	queue_redraw()
 
 
+## À redéfinir si le décor défile : vitesse (px/s), pour que les débris le suivent.
+func _defilement_decor() -> float:
+	return 0.0
+
+
+## Temps à utiliser dans la logique du mini-jeu : 0 pendant une micro-pause d'impact.
+func temps_jeu(delta: float) -> float:
+	return 0.0 if _pause_impact > 0.0 else delta
+
+
+## Le coeur perdu grossit et s'efface pendant que ses morceaux tombent.
+func _dessiner_coeur_perdu(ci: CanvasItem) -> void:
+	if _t_coeur < 1.0:
+		var zoom := 1.0 + _t_coeur * 1.2
+		ci.draw_set_transform(_centre_coeur(_coeur_perdu), 0.0, Vector2(zoom, zoom))
+		_dessiner_un_coeur(ci, Vector2(-7, -7), Color(1.0, 0.75, 0.75, 1.0 - _t_coeur))
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	impact_hud.dessiner(ci)
+
+
+func _centre_coeur(i: int) -> Vector2:
+	return Vector2(8 + i * 16 + 7, 15)
+
+
 func _sequence_depart() -> void:
+	var rapide := _relance != "" and _relance == scene_file_path
+	_relance = ""
 	await get_tree().process_frame
 	while Transition.occupe:
 		await get_tree().process_frame
@@ -131,12 +198,13 @@ func _sequence_depart() -> void:
 	if dialogue_avant != "" and not GameState.dialogues_vus.has(dialogue_avant):
 		GameState.dialogues_vus[dialogue_avant] = true
 		await Dialogue.jouer(dialogue_avant)
-	_label_titre.text = titre_epreuve
-	_label_centre.text = consigne + "\n\nPrêt ?"
-	await get_tree().create_timer(0.3 if bot_test else 2.4).timeout
+	if not rapide:
+		_label_titre.text = titre_epreuve
+		_label_centre.text = consigne + "\n\nPrêt ?"
+		await get_tree().create_timer(0.3 if bot_test else 2.4).timeout
 	_label_centre.text = ""
 	_label_titre.text = "Partez !"
-	await get_tree().create_timer(0.1 if bot_test else 0.6).timeout
+	await get_tree().create_timer(0.1 if bot_test else (duree_partez_relance if rapide else 0.6)).timeout
 	_label_titre.text = ""
 	actif = true
 	_demarrer()
@@ -147,10 +215,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		Transition.aller_vers(GameState.SCENE_TITRE)
 
 
+## Garde en mémoire un changement de voie demandé trop tôt (avant « actif »).
+func memoriser_voie(sens: int) -> void:
+	_voie_memorisee = sens
+	_instant_memorise = Time.get_ticks_msec()
+
+
+## Rend le changement de voie mémorisé (-1 ou 1), ou 0 s'il est absent ou trop ancien.
+func voie_memorisee() -> int:
+	var recent := Time.get_ticks_msec() - _instant_memorise <= int(memoire_touche * 1000.0)
+	_instant_memorise = -1000000
+	return _voie_memorisee if recent else 0
+
+
 ## Perd une vie (retour visuel inclus). Retourne vrai si le mini-jeu est perdu.
-func perdre_vie() -> bool:
+## position : endroit du choc ; couleurs : débris de ce qui a frappé ; recul : sens du coup.
+func perdre_vie(position_choc := Vector2.INF, couleurs: Array = [], recul := Vector2.LEFT) -> bool:
 	vies -= 1
 	_flash = 1.0
+	_pause_impact = pause_coup
+	impact.secouer(1.0)
+	impact.flasher(Color.WHITE)
+	feel.encaisser(recul)
+	if position_choc.is_finite() and not couleurs.is_empty():
+		impact.debris(position_choc, couleurs, 14)
+	_coeur_perdu = maxi(vies, 0)
+	_t_coeur = 0.0
+	impact_hud.debris(_centre_coeur(_coeur_perdu), [Color("e04848"), Color("ff8a8a")], 8, 70.0)
 	Sons.jouer("degat")
 	if vies <= 0:
 		vies = 0
@@ -176,12 +267,16 @@ func terminer(reussi: bool, score: int) -> void:
 		if not bot_test:
 			GameState.aller_etape_actuelle()
 	else:
+		# Après le coup fatal, la scène reste figée un instant avant l'écran d'échec.
+		if vies <= 0 and not bot_test:
+			await get_tree().create_timer(duree_coup_fatal).timeout
 		Sons.jouer("echec")
 		_afficher_resultat(false)
-		await get_tree().create_timer(0.3 if bot_test else 1.6).timeout
-		# Échec : relance immédiate de l'épreuve.
-		if not bot_test:
-			Transition.aller_vers(scene_file_path)
+		await get_tree().create_timer(0.3 if bot_test else duree_echec).timeout
+		# Échec : relance rapide (sauf si le joueur est déjà en train de quitter avec Échap).
+		if not bot_test and not Transition.occupe:
+			_relance = scene_file_path
+			Transition.aller_vers(scene_file_path, duree_fondu_relance)
 
 
 func _afficher_resultat(reussi: bool) -> void:
@@ -202,10 +297,13 @@ func _afficher_resultat(reussi: bool) -> void:
 static func dessiner_coeurs(ci: CanvasItem, pos: Vector2, nb: int, maximum: int) -> void:
 	for i in maximum:
 		var c := Color("e04848") if i < nb else Color(0.3, 0.3, 0.35)
-		var p := pos + Vector2(i * 16, 0)
-		ci.draw_circle(p + Vector2(4, 4), 4, c)
-		ci.draw_circle(p + Vector2(10, 4), 4, c)
-		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 6), p + Vector2(14, 6), p + Vector2(7, 14)]), c)
+		_dessiner_un_coeur(ci, pos + Vector2(i * 16, 0), c)
+
+
+static func _dessiner_un_coeur(ci: CanvasItem, p: Vector2, c: Color) -> void:
+	ci.draw_circle(p + Vector2(4, 4), 4, c)
+	ci.draw_circle(p + Vector2(10, 4), 4, c)
+	ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 6), p + Vector2(14, 6), p + Vector2(7, 14)]), c)
 
 
 static func dessiner_chrono(ci: CanvasItem, pos: Vector2, restant: float) -> void:
