@@ -20,21 +20,9 @@ extends Minijeu
 @export var vitesse_fleche := 380.0
 ## Pour tester le donjon seul : simule la possession de l'Artefact 1.
 @export var forcer_artefact_1 := false
-## Micro-pause (s) quand le bouclier absorbe un coup (plus légère que pour un vrai coup).
-@export_range(0.0, 0.2, 0.01) var pause_bouclier := 0.04
 
 const LIGNES_Y := [112.0, 180.0, 248.0]
 const X_HEROS := 90.0
-## Esquive « de justesse » : le danger aurait frappé dans moins de ce temps (s).
-const DELAI_JUSTESSE := 0.38
-const BLEU := Color("6ab8ff")
-## Couleurs des débris selon le danger.
-const DEBRIS := {
-	"fleche": [Color("6b4a2a"), Color("d0d0e0"), Color("e04848")],
-	"pique": [Color("d0d0e0"), Color("8a8aa0")],
-}
-## Vivacité du changement de voie (18,6 = même vitesse que l'ancien réglage à 60 images/s).
-const REACTIVITE := 18.6
 const X_FLECHE_DEPART := 660.0
 
 var voie := 1
@@ -42,7 +30,6 @@ var a_artefact_1 := false
 var recharge_restante := 0.0
 
 var _y := 180.0
-var _en_mouvement := false        # vrai pendant le passage d'une voie à l'autre
 var _t := 0.0
 var _d := 0.0
 var _vitesse := 100.0
@@ -112,72 +99,33 @@ func _voies_accessibles(avant: Array, apres: Array) -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
-	var sens := 0
-	if event.is_action_pressed("haut"):
-		sens = -1
-	elif event.is_action_pressed("bas"):
-		sens = 1
-	if sens == 0:
+	if not actif:
 		return
-	if actif:
-		_changer_voie(sens)
-	elif not Dialogue.actif:
-		memoriser_voie(sens)
-
-
-func _demarrer() -> void:
-	var sens := voie_memorisee()
-	if sens != 0:
-		_changer_voie(sens)
+	if event.is_action_pressed("haut"):
+		_changer_voie(-1)
+	elif event.is_action_pressed("bas"):
+		_changer_voie(1)
 
 
 func _changer_voie(delta_voie: int) -> void:
 	var n := clampi(voie + delta_voie, 0, 2)
 	if n != voie:
-		_reperer_esquive()   # avant de quitter la voie
 		voie = n
-		_en_mouvement = true
-		feel.poussiere(Vector2(X_HEROS, _y), Vector2(-1.0, -delta_voie))
-		Sons.jouer("esquive", randf_range(0.94, 1.06))
-	else:
-		# Déjà au bord : petit rebond, pour que la touche ait toujours une réponse.
-		feel.rebondir(Vector2(0, delta_voie))
-		Sons.jouer("bord")
-
-
-func _position_heros() -> Vector2:
-	return Vector2(X_HEROS, _y)
-
-
-## Fait glisser Galand vers sa voie. Même durée quel que soit le nombre d'images par seconde.
-func _glisser(delta: float, defilement: float) -> void:
-	var avant := _y
-	_y = lerpf(LIGNES_Y[voie], _y, exp(-REACTIVITE * delta))
-	var vy := (_y - avant) / maxf(delta, 0.0001)
-	if _en_mouvement and absf(_y - LIGNES_Y[voie]) < 4.0:
-		_en_mouvement = false
-		feel.arriver()
-		feel.poussiere(Vector2(X_HEROS, LIGNES_Y[voie]), Vector2.LEFT, 3)
-	feel.maj(delta, Vector2(0, vy), 1.0 if actif or _elan > 0.0 else 0.0, defilement)
+		Sons.jouer("esquive")
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	delta = temps_jeu(delta)   # 0 pendant une micro-pause d'impact
-	_glisser(delta, _defilement_decor())
+	_y = lerpf(_y, LIGNES_Y[voie], minf(1.0, delta * 16.0))
 	for f in _flottants:
 		f["t"] += delta
 	_flottants = _flottants.filter(func(f): return f["t"] < 0.9)
 	if not actif:
-		_d += _defilement_decor() * delta
 		return
 	_t += delta
 	_d = _vitesse * _t
 	temps_restant -= delta
-	if recharge_restante > 0.0:
-		recharge_restante = maxf(0.0, recharge_restante - delta)
-		if recharge_restante <= 0.0:
-			_bouclier_pret()
+	recharge_restante = maxf(0.0, recharge_restante - delta)
 	if bot_test:
 		_bot()
 	_verifier_collisions()
@@ -221,70 +169,26 @@ func _rect_danger(e: Dictionary) -> Rect2:
 	return Rect2(x - 18, y - 3, 36, 6)
 
 
-## Instant où le danger commence à toucher la position de Galand.
-func _instant_choc(e: Dictionary) -> float:
-	if e["type"] == "pique":
-		return e["x"] / _vitesse - 0.2
-	return e["t_choc"] - 0.07
-
-
-## Marque les dangers imminents sur la rangée que Galand est en train de quitter.
-func _reperer_esquive() -> void:
-	for e in _evenements:
-		var reste := _instant_choc(e) - _t
-		if e["voie"] == voie and not e["touche"] and reste > -0.05 and reste < DELAI_JUSTESSE:
-			e["frole"] = true
-
-
 func _verifier_collisions() -> void:
 	var hero := Rect2(X_HEROS - 8, _y - 9, 16, 18)
 	for e in _evenements:
-		if e.get("frole", false) and not e["touche"] and _t > _instant_choc(e) + (0.42 if e["type"] == "pique" else 0.16):
-			e["frole"] = false
-			esquive_juste(Vector2(X_HEROS, _y))
 		if e["touche"] or _phase(e) != "actif":
 			continue
 		if _rect_danger(e).intersects(hero):
 			e["touche"] = true
-			_toucher(e)
+			_toucher()
 			if not actif:
 				return
 
 
-func _defilement_decor() -> float:
-	return _vitesse if actif else _vitesse * 0.15 * _elan   # victoire : fin de course au ralenti
-
-
-## Le bouclier absorbe : onde et éclats bleus, choc léger. Doit rester agréable.
-func _absorber(e: Dictionary) -> void:
-	var centre := Vector2(X_HEROS, _y)
-	_pause_impact = pause_bouclier
-	impact.secouer(0.5)
-	impact.flasher(Color("bfe4ff"))
-	impact.onde(centre, BLEU, 17.0, 62.0)
-	impact.onde(centre, Color.WHITE, 12.0, 38.0)
-	impact.debris(centre + Vector2(14, 0), [BLEU, Color.WHITE, Color("3a88d0")], 14, 190.0)
-	if e["type"] == "fleche":
-		impact.debris(centre + Vector2(18, 0), DEBRIS["fleche"], 6)
-
-
-## Le bouclier est rechargé : un anneau se referme sur Galand.
-func _bouclier_pret() -> void:
-	if not a_artefact_1:
-		return
-	impact.onde(Vector2(X_HEROS, _y), BLEU, 46.0, 17.0)
-	Sons.jouer("bouclier_pret")
-
-
-func _toucher(e: Dictionary) -> void:
+func _toucher() -> void:
 	if a_artefact_1 and recharge_restante <= 0.0:
 		recharge_restante = recharge_artefact_1
-		_absorber(e)
 		Sons.jouer("absorption")
 		_flottants.append({"pos": Vector2(X_HEROS, _y - 26), "texte": "absorbé !", "c": Color("6ab8ff"), "t": 0.0})
 		return
 	_flottants.append({"pos": Vector2(X_HEROS, _y - 26), "texte": "-1 vie", "c": Color("ff6b6b"), "t": 0.0})
-	if perdre_vie(Vector2(X_HEROS + 6, _y), DEBRIS[e["type"]]):
+	if perdre_vie():
 		terminer(false, 0)
 
 
@@ -343,9 +247,6 @@ func _draw() -> void:
 		var phase := _phase(e)
 		if phase == "attente" or phase == "fini":
 			continue
-		# Une flèche qui a touché s'est brisée : elle ne traverse pas Galand.
-		if e["type"] == "fleche" and e["touche"]:
-			continue
 		var y: float = LIGNES_Y[e["voie"]]
 		var clignote := int(_t * 10.0) % 2 == 0
 		if e["type"] == "pique":
@@ -368,14 +269,10 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([Vector2(r2.position.x, y), Vector2(r2.position.x + 8, y - 5), Vector2(r2.position.x + 8, y + 5)]), Color("d0d0e0"))
 				draw_rect(Rect2(r2.end.x - 5, y - 4, 5, 8), Color("e04848"))
 	# Galand + bouclier de l'Artefact 1
-	feel.dessiner_poussiere(self)
-	draw_set_transform_matrix(feel.transformation(Vector2(X_HEROS, _y)))
-	draw_rect(Rect2(-6, -4, 12, 13), impact.teinte(Color("3a6ea5")))
-	draw_circle(Vector2(0, -8), 5, impact.teinte(Color("f1c27d")))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_rect(Rect2(X_HEROS - 6, _y - 4, 12, 13), Color("3a6ea5"))
+	draw_circle(Vector2(X_HEROS, _y - 8), 5, Color("f1c27d"))
 	if a_artefact_1 and recharge_restante <= 0.0:
 		draw_arc(Vector2(X_HEROS, _y), 17.0, 0.0, TAU, 28, Color(0.5, 0.8, 1.0, 0.6 + 0.25 * sin(_t * 8.0)), 2.0)
-	impact.dessiner(self)
 	for f in _flottants:
 		var pos: Vector2 = f["pos"] + Vector2(0, -float(f["t"]) * 20.0)
 		var c: Color = f["c"]

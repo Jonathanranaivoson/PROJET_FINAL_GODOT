@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://v8rkmwn7dec4"]
+
+[ext_resource type="Texture2D" uid="uid://bg6yww7ulb01q" path="res://assets/Mini-jeu1/Decor/Objects.png" id="1_8wtne"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l5fup"]
+atlas = ExtResource("1_8wtne")
+region = Rect2(210, 585, 42, 39)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7jqv4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l5fup")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xwevb"]
+size = Vector2(41, 28)
+
+[node name="racine" type="Area2D" unique_id=2110081738]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1671183213]
+position = Vector2(-1, -3)
+sprite_frames = SubResource("SpriteFrames_7jqv4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2080880851]
+shape = SubResource("RectangleShape2D_xwevb")
