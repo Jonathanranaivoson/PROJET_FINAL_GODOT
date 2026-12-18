@@ -1,50 +1,24 @@
 class_name GalandFeel
 extends RefCounted
-## Sensations de déplacement de Galand (game feel, étape 1) : purement VISUEL.
-##
-## Étirement, inclinaison, tassement, balancement de course et poussière. Rien ici ne
-## touche aux collisions ni aux règles : on peut tout régler sans changer la difficulté.
-##
-## Usage (les pieds de Galand sont la position donnée + pieds) :
-##   feel.maj(delta, vitesse_du_heros, avance)     à chaque image
-##   feel.arriver() / feel.rebondir(Vector2.UP)    aux moments importants
-##   feel.dessiner_poussiere(self)                 dans _draw(), avant Galand
-##   draw_set_transform_matrix(feel.transformation(position))
-##   ... dessiner Galand autour de (0, 0) ...
-##   draw_set_transform_matrix(Transform2D.IDENTITY)
-##
-## Avec un vrai sprite plus tard : sprite.transform = feel.transformation(position)
-
-## Point d'appui : Galand s'écrase et s'incline autour de ses pieds.
 var pieds := Vector2(0, 9)
-## Ressort : plus RAIDEUR est grande, plus le retour est vif ; plus AMORTI est
-## grand, moins il y a d'oscillations.
 const RAIDEUR := 600.0
 const AMORTI := 26.0
-## Vitesse (px/s) à partir de laquelle l'étirement et l'inclinaison sont au maximum.
 const VITESSE_MAX_EFFET := 700.0
 const ETIREMENT_MAX := 0.28
 const INCLINAISON_MAX := 0.24
 const DUREE_POUSSIERE := 0.35
 
-## 0 = aucun effet, 1 = normal, 2 = très cartoon.
 var intensite := 1.0
-
-var _etirement := 0.0            # > 0 : étiré en hauteur, < 0 : tassé
+var _etirement := 0.0            
 var _v_etirement := 0.0
 var _angle := 0.0
 var _v_angle := 0.0
-var _decalage := Vector2.ZERO    # petit rebond au bord
+var _decalage := Vector2.ZERO    
 var _v_decalage := Vector2.ZERO
-var _phase := 0.0                # balancement de course
-var _allure := 0.0               # 0 = immobile, 1 = en pleine course
+var _phase := 0.0               
+var _allure := 0.0               
 var _grains: Array[Dictionary] = []
 
-
-## vitesse     : vitesse du héros à l'écran (px/s)
-## allure      : 0 = immobile, 1 = court (balancement de course)
-## defilement  : vitesse du décor (px/s), pour que la poussière reste au sol
-## angle_cible : inclinaison voulue ; calculée d'après la vitesse verticale si absente
 func maj(delta: float, vitesse: Vector2, allure: float, defilement := 0.0, angle_cible := INF) -> void:
 	var dt := minf(delta, 1.0 / 30.0)
 	var force := clampf(absf(vitesse.y) / VITESSE_MAX_EFFET, 0.0, 1.0)
@@ -63,25 +37,18 @@ func maj(delta: float, vitesse: Vector2, allure: float, defilement := 0.0, angle
 		g["p"] += (g["v"] - Vector2(defilement, 0.0)) * delta
 	_grains = _grains.filter(func(g): return g["t"] < DUREE_POUSSIERE)
 
-
-## Fin d'un changement de voie : Galand se tasse puis reprend sa forme.
 func arriver() -> void:
 	_v_etirement = -8.0
 
-
-## Le joueur pousse contre un bord : petit élan bloqué, pour dire « touche reçue ».
 func rebondir(direction: Vector2) -> void:
 	_v_decalage = direction * 300.0
 	_v_etirement = -4.0
 
 
-## Galand encaisse un coup : il recule et se tasse (visuel seulement).
 func encaisser(direction: Vector2) -> void:
 	_v_decalage = direction * 520.0
 	_v_etirement = -9.0
 
-
-## Petit nuage au sol. `direction` : sens dans lequel part la poussière.
 func poussiere(position: Vector2, direction: Vector2, nombre := 5) -> void:
 	if intensite <= 0.0:
 		return
@@ -99,7 +66,6 @@ func transformation(position: Vector2) -> Transform2D:
 	return t.translated_local(-pieds)
 
 
-## origine : position du noeud qui dessine, si la poussière est en coordonnées du monde.
 func dessiner_poussiere(ci: CanvasItem, origine := Vector2.ZERO) -> void:
 	for g in _grains:
 		var reste := 1.0 - float(g["t"]) / DUREE_POUSSIERE

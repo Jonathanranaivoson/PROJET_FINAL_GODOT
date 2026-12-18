@@ -1,19 +1,9 @@
 extends Minijeu
-## MJ3 — La Salle du trône. La salle et les personnages sont placés dans MJ3_Trone.tscn.
-##
-##   1. Cinématique 1 : le roi est en fait le Sorcier (jouée une seule fois).
-##   2. Combat : esquiver ses attaques jusqu'à la fin du temps, avec au moins 1 vie.
-##   3. Cinématique 2 : les artefacts protègent Galand, le Sorcier s'enfuit.
-##
-## Toutes les attaques sont des rectangles : ils clignotent en rouge, puis frappent en violet.
 
-# --- Réglages modifiables dans l'Inspecteur ---
 @export_group("Réglages Trône")
 @export var duree_mj3 := 25.0
 @export var vitesse_heros := 112.0
-## Temps sans danger après un coup reçu.
 @export var invulnerabilite := 0.8
-## Temps d'avertissement avant chaque attaque.
 @export var avertissement := 0.9
 
 const ARENE := Rect2(100, 56, 440, 270)
@@ -22,10 +12,10 @@ const ORDRE := ["orbes", "croix", "pluie", "mur", "orbes", "pluie", "croix", "mu
 const VIOLET := Color("c080ff")
 const COULEURS_ARTEFACTS := [Color("6ab8ff"), Color("e8c25a"), Color("c080ff")]
 
-# --- Variables du mini-jeu ---
-var pos = Vector2(320, 280)        # position de Galand
+
+var pos = Vector2(320, 280)       
 var vitesse_actuelle = Vector2.ZERO
-var temps = 0.0                    # temps écoulé dans le combat
+var temps = 0.0                   
 var attaques = []
 var numero_attaque = 0
 var prochaine_attaque = 1.0
@@ -33,10 +23,9 @@ var invulnerable = 0.0
 var prochain_pas = 0.0
 var hasard = RandomNumberGenerator.new()
 
-# --- Effets visuels ---
-var est_sorcier = false            # faux = roi, vrai = Sorcier
-var charge = 0.0                   # 0 à 1 : le Sorcier gonfle avant de frapper
-var anneaux = 0.0                  # 0 à 1 : les artefacts autour de Galand
+var est_sorcier = false           
+var charge = 0.0                   
+var anneaux = 0.0                
 var flash_blanc = 0.0
 
 
@@ -45,7 +34,7 @@ func _construire():
 	if consigne == "":
 		consigne = "Déplace-toi dans toutes les directions (flèches / ZQSD).\nEsquive les attaques du Sorcier jusqu'à la fin du temps !"
 	temps_restant = duree_mj3
-	chrono_favorable = true        # ici, arriver à 0 fait gagner
+	chrono_favorable = true        
 	hasard.seed = 5
 
 	est_sorcier = GameState.a_drapeau("cine1_vue")
@@ -55,9 +44,6 @@ func _construire():
 	$Poussiere.draw.connect(func(): feel.dessiner_poussiere($Poussiere))
 	$Attaques.draw.connect(_dessiner_attaques)
 	$Effets.draw.connect(_dessiner_effets)
-
-
-# --- Cinématiques ---
 
 func _avant_decompte():
 	if est_sorcier:
@@ -77,13 +63,11 @@ func _avant_decompte():
 	GameState.poser_drapeau("cine1_vue")
 	GameState.sauvegarder()
 
-
 func _debut_victoire():
 	attaques.clear()
 
 
 func _apres_victoire():
-	# Les 3 artefacts protègent Galand de l'attaque finale
 	flash_blanc = 1.0
 	impact.secouer(1.0)
 	Sons.jouer("revelation")
@@ -92,7 +76,7 @@ func _apres_victoire():
 	await apparition.finished
 	await Dialogue.jouer("twist_sorcier_fin")
 
-	# Le Sorcier reprend les artefacts et s'enfuit
+
 	flash_blanc = 1.0
 	var fuite = create_tween()
 	fuite.tween_property(self, "anneaux", 0.0, 0.5)
@@ -106,7 +90,7 @@ func _apres_victoire():
 func _process(delta):
 	super._process(delta)
 	flash_blanc = maxf(0.0, flash_blanc - delta * 2)
-	delta = temps_jeu(delta)   # 0 pendant une micro-pause d'impact
+	delta = temps_jeu(delta)   
 	if actif:
 		_jouer(delta)
 	else:
@@ -116,7 +100,6 @@ func _process(delta):
 	$Poussiere.queue_redraw()
 	$Attaques.queue_redraw()
 	$Effets.queue_redraw()
-
 
 func _jouer(delta):
 	temps = temps + delta
@@ -139,8 +122,6 @@ func _deplacer(delta):
 	vitesse_actuelle = Joueur.accelerer(vitesse_actuelle, direction * vitesse_heros, vitesse_heros, 0.06, 0.05, delta)
 	pos = pos + vitesse_actuelle * delta
 	pos = pos.clamp(ARENE.position + Vector2(8, 8), ARENE.end - Vector2(8, 8))
-
-	# Un peu de poussière à chaque pas
 	prochain_pas = prochain_pas - delta
 	if vitesse_actuelle.length() > 90 and prochain_pas <= 0:
 		prochain_pas = 0.2
@@ -150,10 +131,6 @@ func _deplacer(delta):
 func _position_heros() -> Vector2:
 	return pos
 
-
-# --- Attaques du Sorcier ---
-
-## Ajoute un rectangle dangereux. attente : temps avant de frapper. force : tremblement de l'écran.
 func _ajouter(rect, attente, duree, force, deplacement = Vector2.ZERO, orbe = false):
 	attaques.append({
 		"rect": rect, "debut": temps + attente, "fin": temps + attente + duree,
@@ -179,7 +156,6 @@ func _lancer_attaque():
 		prochaine_attaque = avertissement + 1.1
 
 	elif nom == "pluie":
-		# 7 carrés au hasard, l'un après l'autre
 		for i in 7:
 			var x = hasard.randf_range(ARENE.position.x, ARENE.end.x - 40)
 			var y = hasard.randf_range(ARENE.position.y + 20, ARENE.end.y - 40)
@@ -187,20 +163,16 @@ func _lancer_attaque():
 		prochaine_attaque = avertissement + 2.4
 
 	else:
-		# Un mur qui traverse la salle, avec un passage de 96 px
 		var passage = hasard.randf_range(ARENE.position.y + 20, ARENE.end.y - 116)
 		var gauche = ARENE.position.x - 8
 		_ajouter(Rect2(gauche, ARENE.position.y, 16, passage - ARENE.position.y), avertissement, 3.0, 0.65, Vector2(150, 0))
 		_ajouter(Rect2(gauche, passage + 96, 16, ARENE.end.y - passage - 96), avertissement, 3.0, 0.0, Vector2(150, 0))
 		prochaine_attaque = avertissement + 3.6
 
-
-## Rectangle de l'attaque maintenant (il avance si l'attaque se déplace).
 func _rect_actuel(attaque):
 	var rect = attaque.rect
 	rect.position += attaque.deplacement * maxf(0.0, temps - attaque.debut)
 	return rect
-
 
 func _gerer_attaques():
 	for attaque in attaques.duplicate():
@@ -212,7 +184,6 @@ func _gerer_attaques():
 		var rect = _rect_actuel(attaque)
 		var finie = temps >= attaque.fin
 
-		# Galand est touché
 		if not finie and invulnerable == 0 and rect.grow(5).has_point(pos):
 			invulnerable = invulnerabilite
 			attaque.frole = false
@@ -223,7 +194,6 @@ func _gerer_attaques():
 				terminer(false, 0)
 				return
 
-		# Esquive de justesse : l'attaque est passée tout près sans toucher
 		var proche = not finie and invulnerable == 0 and rect.grow(16).has_point(pos)
 		if attaque.frole and not proche and invulnerable == 0:
 			esquive_juste(pos)
@@ -232,8 +202,6 @@ func _gerer_attaques():
 		if finie:
 			attaques.erase(attaque)
 
-
-## Le moment où l'attaque part : son, tremblement, et les orbes visent Galand.
 func _frapper(attaque):
 	attaque.lancee = true
 	if attaque.orbe:
@@ -243,9 +211,6 @@ func _frapper(attaque):
 		impact.onde(POS_SORCIER, VIOLET, 12, 60)
 		Sons.jouer("attaque", 1.5 - attaque.force)
 
-
-# --- Affichage ---
-
 func _animer_galand(delta):
 	feel.maj(delta, Vector2.ZERO, 0.0, 0.0, vitesse_actuelle.x / vitesse_heros * 0.16)
 	$Galand.animer(vitesse_actuelle)
@@ -254,9 +219,7 @@ func _animer_galand(delta):
 	# Il clignote quand il est invulnérable
 	$Galand.visible = invulnerable == 0 or impact.flash_actif() or int(temps * 16) % 2 == 0
 
-
 func _animer_sorcier(delta):
-	# Il gonfle tant qu'une attaque se prépare
 	var prepare = false
 	for attaque in attaques:
 		if temps < attaque.debut:
@@ -269,7 +232,6 @@ func _animer_sorcier(delta):
 	$Sorcier/Corps/Sorcier.visible = est_sorcier
 	$Sorcier/Aura.visible = est_sorcier
 	$Sorcier/Aura.modulate.a = 0.4 + 0.6 * charge
-
 
 func _dessiner_attaques():
 	var transparence = 0.3 if int(temps * 10) % 2 == 0 else 0.12
@@ -288,10 +250,8 @@ func _dessiner_attaques():
 		else:
 			$Attaques.draw_rect(rect, Color(VIOLET, 0.85))
 
-
 func _dessiner_effets():
 	impact.dessiner($Effets)
-	# Les 3 artefacts tournent autour de Galand
 	for i in 3:
 		if anneaux > i / 3.0:
 			var angle = Time.get_ticks_msec() * 0.005 + i * TAU / 3
@@ -300,7 +260,6 @@ func _dessiner_effets():
 		$Effets.draw_arc(pos, 26, 0, TAU, 32, Color(0.7, 0.85, 1.0, 0.8), 3)
 	if flash_blanc > 0:
 		$Effets.draw_rect(Rect2(0, 0, 640, 360), Color(1, 1, 1, 0.8 * flash_blanc))
-
 
 func _dessiner_hud(ci: CanvasItem):
 	dessiner_jauge(ci, 1.0 - temps_restant / duree_mj3, "TENIR BON !", Color("8a48d0"))

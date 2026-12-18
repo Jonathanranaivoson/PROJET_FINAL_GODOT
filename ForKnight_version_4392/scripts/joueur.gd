@@ -1,18 +1,11 @@
 class_name Joueur
 extends CharacterBody2D
-## Personnage contrôlé par le joueur (vue de dessus) : Galand.
-## Déplacement : flèches ou ZQSD. Interaction : E ou Entrée.
-## Ses images sont dessinées par galand_sprite.gd.
 
 @export var vitesse := 95.0
-
 @export_group("Game feel")
-## Durée (s) pour atteindre la pleine vitesse, puis pour s'arrêter. 0 = instantané.
 @export_range(0.0, 0.3, 0.01) var duree_acceleration := 0.08
 @export_range(0.0, 0.3, 0.01) var duree_freinage := 0.06
-## Un appui sur E un peu trop tôt (en arrivant vers un PNJ) reste valable ce temps-là (s).
 @export_range(0.0, 0.4, 0.01) var memoire_touche := 0.15
-## 0 = aucun effet visuel, 1 = normal, 2 = très cartoon.
 @export_range(0.0, 2.0, 0.1) var intensite_feel := 1.0
 
 var _feel := GalandFeel.new()

@@ -1,16 +1,5 @@
 class_name Lieu
 extends Node2D
-## Scène de base d'un lieu explorable : un écran fixe de 640 x 360.
-##
-## Le script gère :
-##   - les murs autour de l'écran ;
-##   - le placement du joueur (repère « Depart » ou celui demandé par la scène précédente) ;
-##   - un dialogue d'arrivée joué une seule fois ;
-##   - une petite barre d'information (titre du lieu).
-##
-## Repères attendus dans la scène (noeuds nommés) :
-##   Joueur  : instance de joueur.tscn
-##   Depart  : Marker2D, position par défaut du joueur
 
 @export var nom_lieu := "lieu"
 @export var titre := "Lieu"
@@ -28,11 +17,8 @@ func _ready() -> void:
 	_placer_joueur()
 	_sequence_arrivee()
 
-
-## À redéfinir : suite de la séquence d'arrivée.
 func _apres_arrivee() -> void:
 	pass
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and not Transition.occupe and not Dialogue.actif:
@@ -40,7 +26,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _sequence_arrivee() -> void:
-	# Attend la fin du fondu d'ouverture avant de commencer.
 	await get_tree().process_frame
 	while Transition.occupe:
 		await get_tree().process_frame

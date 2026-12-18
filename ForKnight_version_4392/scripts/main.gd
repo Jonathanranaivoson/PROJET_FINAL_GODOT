@@ -1,12 +1,8 @@
 extends Node2D
-## Écran titre (Main) : Nouvelle partie / Continuer / Quitter.
-## « Continuer » reprend à l'étape déduite des drapeaux sauvegardés.
-
 var _items: Array[String] = []
 var _choix := 0
 var _temps := 0.0
 var _libre := false
-
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("0d0b17"))
@@ -21,11 +17,9 @@ func _ready() -> void:
 		await get_tree().process_frame
 	_libre = true
 
-
 func _process(delta: float) -> void:
 	_temps += delta
 	queue_redraw()
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _libre or Transition.occupe:
@@ -39,7 +33,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interagir"):
 		_valider()
 
-
 func _valider() -> void:
 	Sons.jouer("valide")
 	match _items[_choix]:
@@ -52,7 +45,6 @@ func _valider() -> void:
 		"Quitter":
 			get_tree().quit()
 
-
 func _draw() -> void:
 	var bandes := [Color("0f0d1e"), Color("16142e"), Color("1d1a40"), Color("262256"), Color("302b6a")]
 	for i in bandes.size():
@@ -63,7 +55,6 @@ func _draw() -> void:
 		var s := 0.5 + 0.5 * sin(_temps * 2.0 + i)
 		draw_rect(Rect2(x, y, 2 if i % 3 == 0 else 1, 2 if i % 3 == 0 else 1), Color(1, 1, 0.9, 0.3 + 0.7 * s))
 	draw_rect(Rect2(0, 250, 640, 110), Color("0f0d1e"))
-	# Silhouette de château
 	draw_rect(Rect2(270, 190, 100, 70), Color("1a1830"))
 	for x in [270.0, 340.0]:
 		draw_rect(Rect2(x, 165, 30, 95), Color("1a1830"))

@@ -1,11 +1,5 @@
 class_name Pnj
 extends Interactif
-## Personnage non joueur. Une pression sur E ou Entrée lance son dialogue.
-##
-## dialogue_id    : dialogue joué par défaut (identifiant dans dialogues.json)
-## dialogue_apres : dialogue joué quand le drapeau « drapeau_apres » est posé
-## drapeau_requis : drapeau à posséder avant de pouvoir lui parler (facultatif)
-## message_bloque : réplique affichée tant que le drapeau requis manque
 
 @export var nom_affiche := "PNJ"
 @export var dialogue_id := ""

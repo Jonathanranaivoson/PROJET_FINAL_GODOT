@@ -1,12 +1,5 @@
 class_name GalandSprite
 extends RefCounted
-## Galand en images (course vers la droite, la gauche, l'avant, l'arrière), pour les scènes
-## dessinées en code : village, donjon, salle du trône, épilogue.
-##
-##   sprite.maj(delta, vitesse)                         choisit la direction et avance l'animation
-##   sprite.dessiner(self, feel.transformation(pos), impact.modulation())
-##
-## Les images viennent de assets/run_droite et assets/Mini-jeu1/run_front et run_back.
 
 const DOSSIERS := {
 	"droite": "res://assets/run_droite/Unarmed_Run_side_right - Copie%d.png",
@@ -15,15 +8,12 @@ const DOSSIERS := {
 }
 const NB_IMAGES := 8
 const IMAGES_PAR_SECONDE := 12.0
-## Image utilisée à l'arrêt.
 const IMAGE_REPOS := 5
-## Coin de l'image (64 x 64) pour que les pieds tombent 9 px sous la position de Galand.
 const COIN := Vector2(-33, -38)
 
 var direction := "droite"
-var miroir := false              # vrai = regarde à gauche
+var miroir := false              
 var court := false
-
 var _images := {}
 var _temps := 0.0
 
@@ -35,8 +25,6 @@ func _init() -> void:
 			liste.append(load(DOSSIERS[d] % (i + 1)))
 		_images[d] = liste
 
-
-## vitesse : direction de marche ; `court_toujours` : anime même sans déplacement vertical (couloir).
 func maj(delta: float, vitesse: Vector2, court_toujours := false) -> void:
 	court = court_toujours or vitesse.length() > 8.0
 	if vitesse.length() > 8.0:
