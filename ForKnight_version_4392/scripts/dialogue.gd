@@ -1,13 +1,9 @@
 extends CanvasLayer
-<<<<<<< Updated upstream
 ## Boîte de dialogue globale (autoload « Dialogue »).
 
 
-=======
->>>>>>> Stashed changes
 signal dialogue_fini
 const FICHIER := "res://dialogues/dialogues.json"
-<<<<<<< Updated upstream
 const PORTRAITS := {
 	"Galand": preload("res://assets/Dialogue icon/perso_principale.png"),
 	"Le père": preload("res://assets/Dialogue icon/Papa_boulanger.png"),
@@ -20,8 +16,6 @@ const PORTRAITS := {
 }
 
 ## Vrai pendant qu'un dialogue est affiché : le joueur ne peut pas bouger.
-=======
->>>>>>> Stashed changes
 var actif := false
 var auto_avance := false
 

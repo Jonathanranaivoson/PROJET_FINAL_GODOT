@@ -3,8 +3,8 @@ extends Minijeu
 @export_group("Réglages Donjon")
 @export var duree_mj2 := 30.0
 @export var vitesse := 118.0
-@export var vitesse_fleche := 380.0
-@export var avertissement := 1.0
+@export var vitesse_fleche := 500
+@export var avertissement := 3.0
 @export var recharge_artefact_1 := 2.0
 @export var forcer_artefact_1 := false
 @export_range(4.0, 30.0, 0.5) var reactivite := 18.5
