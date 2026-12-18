@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://ct5o0yxff4ht8" path="res://scripts/epilogue.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dacc7gnsjgjxh" path="res://assets/personnages/faux_roi.png" id="2_rmmae"]
+[ext_resource type="Texture2D" uid="uid://bp2hrypw35s51" path="res://assets/Mini-jeu3/trone.png" id="3_d2a4y"]
+[ext_resource type="Texture2D" uid="uid://b2q5afvjn343m" path="res://assets/personnages/avec_corde.png" id="4_wpldr"]
 
 [node name="Epilogue" type="Node2D" unique_id=487448628]
 script = ExtResource("1")
@@ -10,3 +12,10 @@ script = ExtResource("1")
 position = Vector2(0, -1)
 scale = Vector2(0.03, 0.03)
 texture = ExtResource("2_rmmae")
+
+[node name="trone" type="Sprite2D" parent="." unique_id=790286629]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_d2a4y")
+
+[node name="ligoté" type="Sprite2D" parent="." unique_id=718357169]
+texture = ExtResource("4_wpldr")

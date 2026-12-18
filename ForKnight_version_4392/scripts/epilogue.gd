@@ -1,7 +1,4 @@
 extends Node2D
-## Épilogue : le vrai roi est retrouvé, Galand est nommé chevalier, un fragment reste en lui.
-## Pose chevalier_nomme (via le dialogue epilogue_roi) puis affiche la fin du jeu.
-## Si le jeu est déjà terminé (Continuer après la fin), on revoit directement la fin.
 
 var _temps := 0.0
 var _fin_affichee := false
@@ -12,6 +9,9 @@ var _galand := GalandSprite.new()
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("0d0b17"))
+	$trone.visible = false
+	$faux_roi.visible = false
+	$"ligoté".visible = false
 	Sons.musique("musique_epilogue")
 	_sequence()
 
@@ -21,7 +21,7 @@ func _sequence() -> void:
 	while Transition.occupe:
 		await get_tree().process_frame
 	if not GameState.a_drapeau("chevalier_nomme"):
-		await Dialogue.jouer("epilogue_roi")   # pose chevalier_nomme + sauvegarde
+		await Dialogue.jouer("epilogue_roi")  
 		_fragment = true
 		await get_tree().create_timer(1.8).timeout
 	_fin_affichee = true
@@ -40,27 +40,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	# Salle du trône
-	$faux_roi.visible = false
-	draw_rect(Rect2(0, 0, 640, 360), Color("231f36"))
-	draw_rect(Rect2(0, 0, 640, 70), Color("3b3956"))
-	draw_rect(Rect2(280, 70, 80, 290), Color("5a1f2b"))
-	draw_rect(Rect2(296, 20, 48, 52), Color("7a1f2b"))
-	draw_rect(Rect2(292, 14, 56, 8), Color("c9a23c"))
-	for cx in [90.0, 190.0, 450.0, 550.0]:
-		draw_rect(Rect2(cx - 8, 110, 16, 150), Color("3b3956"))
-	# Le vrai roi (ligoté tant que la cérémonie n'a pas eu lieu)
-	draw_texture($faux_roi.texture, Vector2(304, 80))
+
+	draw_texture_rect($trone.texture, Rect2(0, 0, 640, 360), false)
 	if not _fin_affichee and not GameState.a_drapeau("chevalier_nomme"):
-		draw_rect(Rect2(310, 106, 20, 3), Color("a08060"))
-		draw_rect(Rect2(310, 114, 20, 3), Color("a08060"))
-	# Galand à genoux
+		draw_texture_rect($"ligoté".texture, Rect2(304, 80, 40, 40), false)
+	else:
+		draw_texture_rect($faux_roi.texture, Rect2(304, 80, 40, 40), false)
+
+
 	_galand.direction = "arriere"
 	_galand.dessiner(self, Transform2D(0.0, Vector2(320, 204)))
 	if _fragment or _fin_affichee:
 		var p := 0.5 + 0.5 * sin(_temps * 3.0)
 		draw_circle(Vector2(320, 206), 14.0, Color(0.5, 0.8, 1.0, 0.12 + 0.12 * p))
 		draw_circle(Vector2(320, 206), 3.0, Color(0.8, 0.95, 1.0, 0.9))
+
 	if _fin_affichee:
 		draw_rect(Rect2(0, 0, 640, 360), Color(0.05, 0.04, 0.1, 0.78))
 		draw_string(ThemeDB.fallback_font, Vector2(0, 90), "Galand, chevalier du royaume de Spade", HORIZONTAL_ALIGNMENT_CENTER, 640, 18, Color("e8c25a"))
