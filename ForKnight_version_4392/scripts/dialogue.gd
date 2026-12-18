@@ -1,13 +1,8 @@
 extends CanvasLayer
-<<<<<<< Updated upstream
 ## Boîte de dialogue globale (autoload « Dialogue »).
 
-
-=======
->>>>>>> Stashed changes
 signal dialogue_fini
 const FICHIER := "res://dialogues/dialogues.json"
-<<<<<<< Updated upstream
 const PORTRAITS := {
 	"Galand": preload("res://assets/Dialogue icon/perso_principale.png"),
 	"Le père": preload("res://assets/Dialogue icon/Papa_boulanger.png"),
@@ -20,8 +15,6 @@ const PORTRAITS := {
 }
 
 ## Vrai pendant qu'un dialogue est affiché : le joueur ne peut pas bouger.
-=======
->>>>>>> Stashed changes
 var actif := false
 var auto_avance := false
 
@@ -46,6 +39,7 @@ func _ready() -> void:
 	_charger()
 	_construire()
 	_panneau.visible = false
+	_mettre_a_jour_portrait("")
 
 
 func existe(id: String) -> bool:
@@ -114,10 +108,10 @@ func _afficher_ligne() -> void:
 func _mettre_a_jour_portrait(nom: String) -> void:
 	var portrait: Texture2D = PORTRAITS.get(nom)
 	_portrait_gauche.texture = portrait if nom == "Galand" else null
-	_portrait_gauche.visible = nom == "Galand" and portrait != null
+	_portrait_gauche.visible = actif and nom == "Galand" and portrait != null
 	_espace_gauche.visible = _portrait_gauche.visible
 	_portrait_droite.texture = portrait if nom != "Galand" else null
-	_portrait_droite.visible = nom != "Galand" and portrait != null
+	_portrait_droite.visible = actif and nom != "Galand" and portrait != null
 	_espace_droite.visible = _portrait_droite.visible
 
 
@@ -150,6 +144,7 @@ func _suivante() -> void:
 func _terminer() -> void:
 	_panneau.visible = false
 	actif = false
+	_mettre_a_jour_portrait("")
 	# Effets facultatifs décrits dans le fichier JSON.
 	if _effets.has("pose_drapeau"):
 		GameState.poser_drapeau(str(_effets["pose_drapeau"]))
