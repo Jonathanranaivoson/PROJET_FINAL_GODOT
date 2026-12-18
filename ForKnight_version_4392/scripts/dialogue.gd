@@ -1,7 +1,10 @@
 extends CanvasLayer
 ## Boîte de dialogue globale (autoload « Dialogue »).
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 188a9ffdbe3991ec2f1a04ff2b57a652d1ac5a1b
 signal dialogue_fini
 const FICHIER := "res://dialogues/dialogues.json"
 const PORTRAITS := {
@@ -27,6 +30,8 @@ var _nom_defaut := ""
 var _panneau: PanelContainer
 var _portrait_gauche: TextureRect
 var _portrait_droite: TextureRect
+var _espace_gauche: Control
+var _espace_droite: Control
 var _label_nom: Label
 var _label_texte: Label
 var _tween: Tween
@@ -38,6 +43,7 @@ func _ready() -> void:
 	_charger()
 	_construire()
 	_panneau.visible = false
+	_mettre_a_jour_portrait("")
 
 
 func existe(id: String) -> bool:
@@ -106,9 +112,11 @@ func _afficher_ligne() -> void:
 func _mettre_a_jour_portrait(nom: String) -> void:
 	var portrait: Texture2D = PORTRAITS.get(nom)
 	_portrait_gauche.texture = portrait if nom == "Galand" else null
-	_portrait_gauche.visible = nom == "Galand" and portrait != null
+	_portrait_gauche.visible = actif and nom == "Galand" and portrait != null
+	_espace_gauche.visible = _portrait_gauche.visible
 	_portrait_droite.texture = portrait if nom != "Galand" else null
-	_portrait_droite.visible = nom != "Galand" and portrait != null
+	_portrait_droite.visible = actif and nom != "Galand" and portrait != null
+	_espace_droite.visible = _portrait_droite.visible
 
 
 func _avancer_apres_delai() -> void:
@@ -140,6 +148,7 @@ func _suivante() -> void:
 func _terminer() -> void:
 	_panneau.visible = false
 	actif = false
+	_mettre_a_jour_portrait("")
 	# Effets facultatifs décrits dans le fichier JSON.
 	if _effets.has("pose_drapeau"):
 		GameState.poser_drapeau(str(_effets["pose_drapeau"]))
@@ -187,6 +196,9 @@ func _construire() -> void:
 	ligne.add_theme_constant_override("separation", 8)
 	boite.add_child(ligne)
 
+	_espace_gauche = _creer_espace_portrait()
+	ligne.add_child(_espace_gauche)
+
 	var texte_boite := VBoxContainer.new()
 	texte_boite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texte_boite.add_theme_constant_override("separation", 3)
@@ -204,6 +216,9 @@ func _construire() -> void:
 	_label_texte.custom_minimum_size = Vector2(0, 34)
 	texte_boite.add_child(_label_texte)
 
+	_espace_droite = _creer_espace_portrait()
+	ligne.add_child(_espace_droite)
+
 	var aide := Label.new()
 	aide.text = "E / Entrée"
 	aide.add_theme_font_size_override("font_size", 9)
@@ -213,6 +228,13 @@ func _construire() -> void:
 
 	_portrait_gauche = _creer_portrait(true)
 	_portrait_droite = _creer_portrait(false)
+
+
+func _creer_espace_portrait() -> Control:
+	var espace := Control.new()
+	espace.custom_minimum_size = Vector2(180, 0)
+	espace.visible = false
+	return espace
 
 
 func _creer_portrait(a_gauche: bool) -> TextureRect:
