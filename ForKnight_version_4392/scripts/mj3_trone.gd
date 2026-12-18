@@ -18,13 +18,28 @@ extends Minijeu
 ## Court délai d'invulnérabilité après un coup du boss (0 = aucune).
 @export var invulnerabilite := 0.8
 @export var avertissement := 0.9
+## Durée (s) pour atteindre la pleine vitesse, puis pour s'arrêter. 0 = instantané.
+@export_range(0.0, 0.3, 0.01) var duree_acceleration := 0.06
+@export_range(0.0, 0.3, 0.01) var duree_freinage := 0.05
 
 const ARENE := Rect2(100, 56, 440, 270)
 const POS_SORCIER := Vector2(320, 96)
 const RAYON_HEROS := 6.0
+## Esquive « de justesse » : marge (px) autour de la zone touchée.
+const MARGE_JUSTESSE := 10.0
+const FOND := preload("res://assets/Mini-jeu3/salle_trone.png")
+const IMAGE_SORCIER := preload("res://assets/personnages/sorcier.png")
+const IMAGE_FAUX_ROI := preload("res://assets/personnages/faux_roi.png")
+const IMAGE_ALDRIC := preload("res://assets/personnages/aldric.png")
+const VIOLET := Color("c080ff")
 const ORDRE := ["orbes", "croix", "pluie", "balayage", "orbes", "pluie", "croix", "balayage"]
 
 var pos := Vector2(320, 280)
+var _vit := Vector2.ZERO              # vitesse actuelle de Galand
+var _prochain_pas := 0.0
+var _galand := GalandSprite.new()
+var _charge := 0.0                    # 0..1 : le Sorcier se gonfle avant de frapper
+var _feel_sorcier := GalandFeel.new()
 
 var _t := 0.0                         # temps de la phase jouable
 var _dangers: Array[Dictionary] = []
@@ -47,8 +62,11 @@ func _construire() -> void:
 	if consigne == "":
 		consigne = "Déplace-toi dans toutes les directions (flèches / ZQSD).\nEsquive les attaques du Sorcier jusqu'à la fin du temps !"
 	temps_restant = duree_mj3
+	chrono_favorable = true
+	_feel_sorcier.intensite = intensite_feel
 	_rng.seed = 5
 	_sorcier_forme = GameState.a_drapeau("cine1_vue")
+	Sons.musique("musique_trone" if _sorcier_forme else "")
 	_aldric_visible = not _sorcier_forme
 	if not _sorcier_forme:
 		_cine = true
@@ -64,6 +82,7 @@ func _avant_decompte() -> void:
 	await Dialogue.jouer("chambellan_aldric")
 	_flash_blanc = 1.0
 	_sorcier_forme = true
+	Sons.musique("musique_trone")
 	Sons.jouer("revelation")
 	await get_tree().create_timer(0.1 if bot_test else 0.9).timeout
 	await Dialogue.jouer("twist_sorcier")
@@ -85,10 +104,10 @@ func _demarrer() -> void:
 # --- Cinématique 2 -------------------------------------------------------------
 
 func _apres_victoire() -> void:
-	_dangers.clear()
 	_cine = true
 	# Attaque dévastatrice : Galand est frappé mais les 3 artefacts le protègent.
 	_flash_blanc = 1.0
+	impact.secouer(1.0)
 	Sons.jouer("revelation")
 	var t := create_tween()
 	t.tween_property(self, "_anneaux", 1.0, 0.8)
@@ -107,7 +126,12 @@ func _apres_victoire() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	delta = temps_jeu(delta)   # 0 pendant une micro-pause d'impact
 	_flash_blanc = maxf(0.0, _flash_blanc - delta * 2.0)
+	if not actif:
+		_vit = Vector2.ZERO
+	_animer_heros(delta)
+	_animer_sorcier(delta)
 	if not actif:
 		return
 	_t += delta
@@ -115,12 +139,16 @@ func _process(delta: float) -> void:
 	_invul = maxf(0.0, _invul - delta)
 	_deplacer(delta)
 	_programmer_attaques(delta)
+	_lancer_frappes()
 	_dangers = _dangers.filter(func(d): return _t < _fin_danger(d))
 	if _invul <= 0.0 and _touche_en(pos, RAYON_HEROS, _t):
 		_invul = invulnerabilite
-		if perdre_vie():
+		var orbe := _briser_orbes()
+		var recul := (pos - orbe).normalized() if orbe.is_finite() else Vector2.DOWN
+		if perdre_vie(pos, [Color("c080ff"), Color("e8d0ff"), Color("7a3ac0")], recul):
 			terminer(false, 0)
 			return
+	_reperer_esquives()
 	# Exception du contrat : chrono à 0 avec au moins 1 vie = victoire de la phase.
 	if temps_restant <= 0.0 and vies > 0:
 		temps_restant = 0.0
@@ -132,9 +160,96 @@ func _deplacer(delta: float) -> void:
 	if bot_test:
 		_bot()
 		dir = _bot_dir
-	pos += dir * vitesse_heros * delta
-	pos.x = clampf(pos.x, ARENE.position.x + 8, ARENE.end.x - 8)
-	pos.y = clampf(pos.y, ARENE.position.y + 8, ARENE.end.y - 8)
+	_vit = Joueur.accelerer(_vit, dir * vitesse_heros, vitesse_heros, duree_acceleration, duree_freinage, delta)
+	var voulue := pos + _vit * delta
+	pos.x = clampf(voulue.x, ARENE.position.x + 8, ARENE.end.x - 8)
+	pos.y = clampf(voulue.y, ARENE.position.y + 8, ARENE.end.y - 8)
+	# Contre un mur, la vitesse retombe à zéro : on repart sans retard dans l'autre sens.
+	if pos.x != voulue.x:
+		_vit.x = 0.0
+	if pos.y != voulue.y:
+		_vit.y = 0.0
+
+
+func _animer_heros(delta: float) -> void:
+	var allure := clampf(_vit.length() / vitesse_heros, 0.0, 1.0)
+	_galand.maj(delta, _vit)
+	feel.maj(delta, Vector2.ZERO, 0.0, 0.0, _vit.x / vitesse_heros * 0.16)
+	_prochain_pas -= delta
+	if allure > 0.8 and _prochain_pas <= 0.0:
+		_prochain_pas = 0.2
+		feel.poussiere(pos, -_vit.normalized(), 2)
+
+
+func _position_heros() -> Vector2:
+	return pos
+
+
+## Victoire : les attaques encore présentes se dispersent.
+func _debut_victoire() -> void:
+	for d in _dangers:
+		if d["k"] == "orbe" and _t >= d["t0"]:
+			impact.debris(_orbe_pos(d, _t), [VIOLET, Color.WHITE], 6, 90.0)
+	_dangers.clear()
+
+
+func _debut_frappe(d: Dictionary) -> float:
+	return d["t0"] if d["k"] == "orbe" else d["t_debut"]
+
+
+## Le Sorcier gonfle et tremble pendant l'avertissement, puis se relâche en frappant.
+func _animer_sorcier(delta: float) -> void:
+	var prepare := false
+	if actif:
+		for d in _dangers:
+			if _t >= d["t_alerte"] and _t < _debut_frappe(d):
+				prepare = true
+	_charge = move_toward(_charge, 1.0 if prepare else 0.0, delta * (1.6 if prepare else 7.0))
+	_feel_sorcier.maj(delta, Vector2.ZERO, 0.0)
+
+
+## Au moment où chaque attaque part : choc dosé selon sa force.
+func _lancer_frappes() -> void:
+	for d in _dangers:
+		if d.get("partie", false) or _t < _debut_frappe(d):
+			continue
+		d["partie"] = true
+		_feel_sorcier.arriver()
+		if d["k"] == "orbe":
+			impact.secouer(0.25)
+			impact.onde(POS_SORCIER, VIOLET, 12.0, 34.0)
+			Sons.jouer("attaque", 1.35)
+		elif d.get("rond", false):
+			var centre := (d["rects"][0] as Rect2).get_center()
+			impact.secouer(0.35)
+			impact.onde(centre, VIOLET, 14.0, 34.0)
+			Sons.jouer("attaque", randf_range(1.1, 1.25))
+		else:
+			impact.secouer(0.65)
+			impact.onde(POS_SORCIER, VIOLET, 14.0, 60.0)
+			Sons.jouer("attaque", 0.8)
+
+
+## Orbe ou zone passée tout près sans toucher (rien pendant l'invulnérabilité).
+func _reperer_esquives() -> void:
+	if _invul > 0.0:
+		return
+	for d in _dangers:
+		if d.get("frole", false) or _t < _debut_frappe(d):
+			continue
+		if d["k"] == "orbe":
+			var ecart := _orbe_pos(d, _t).distance_to(pos)
+			# L'orbe s'éloigne après être passée au plus près.
+			if ecart > d.get("ecart", INF) and d["ecart"] < RAYON_HEROS + 6.0 + MARGE_JUSTESSE:
+				d["frole"] = true
+				esquive_juste(pos)
+			d["ecart"] = minf(ecart, d.get("ecart", INF))
+		elif d["k"] == "zone":
+			d["frole"] = true   # vérifié une seule fois, au moment de la frappe
+			for rc in d["rects"]:
+				if (rc as Rect2).grow(RAYON_HEROS + MARGE_JUSTESSE).has_point(pos):
+					esquive_juste(pos)
+					break
 
 
 # --- Attaques du Sorcier ----------------------------------------------------------
@@ -239,6 +354,17 @@ func _touche_en(p: Vector2, r: float, tt: float) -> bool:
 	return false
 
 
+## Les orbes qui viennent de toucher Galand éclatent. Retourne la position de l'une d'elles.
+func _briser_orbes() -> Vector2:
+	var trouvee := Vector2.INF
+	for d in _dangers:
+		if d["k"] == "orbe" and _t >= d["t0"] and _orbe_pos(d, _t).distance_to(pos) < RAYON_HEROS + 6.0:
+			trouvee = _orbe_pos(d, _t)
+			d["brisee"] = true
+	_dangers = _dangers.filter(func(d): return not d.get("brisee", false))
+	return trouvee
+
+
 func _bot() -> void:
 	var meilleur := Vector2.ZERO
 	var meilleur_score := 1.0e9
@@ -259,25 +385,10 @@ func _bot() -> void:
 	_bot_dir = meilleur
 
 
-# --- Dessin (visuels provisoires, à remplacer par les assets de Youssi) -------------
+# --- Dessin -------------------------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 640, 360), Color("0d0b17"))
-	# Salle du trône : sol, tapis, colonnes
-	draw_rect(Rect2(60, 36, 520, 310), Color("231f36"))
-	draw_rect(ARENE, Color("2d2945"))
-	for x in range(int(ARENE.position.x), int(ARENE.end.x), 44):
-		draw_rect(Rect2(x, ARENE.position.y, 1, ARENE.size.y), Color("262239"))
-	for y in range(int(ARENE.position.y), int(ARENE.end.y), 45):
-		draw_rect(Rect2(ARENE.position.x, y, ARENE.size.x, 1), Color("262239"))
-	draw_rect(Rect2(296, 56, 48, 270), Color("5a1f2b"))
-	draw_rect(ARENE, Color("c9a23c"), false, 2.0)
-	for cx in [76.0, 564.0]:
-		for cy in [70.0, 190.0, 300.0]:
-			draw_rect(Rect2(cx - 8, cy - 8, 16, 16), Color("3b3956"))
-	# Trône
-	draw_rect(Rect2(300, 46, 40, 40), Color("7a1f2b"))
-	draw_rect(Rect2(296, 40, 48, 8), Color("c9a23c"))
+	draw_texture(FOND, Vector2.ZERO)
 	# Dangers : avertissements puis attaques
 	for d in _dangers:
 		_dessiner_danger(d)
@@ -285,21 +396,23 @@ func _draw() -> void:
 	if _sorcier_visible and _fondu_sorcier > 0.0:
 		var bob := sin(_t * 2.0) * 3.0
 		var a := _fondu_sorcier
-		var robe := Color("5a2a9a") if _sorcier_forme else Color("b8323f")
-		draw_rect(Rect2(POS_SORCIER.x - 12, POS_SORCIER.y - 12 + bob, 24, 32), Color(robe.r, robe.g, robe.b, a))
-		draw_circle(POS_SORCIER + Vector2(0, -18 + bob), 8, Color(0.82, 0.74, 0.85, a) if _sorcier_forme else Color(0.95, 0.76, 0.49, a))
-		draw_rect(Rect2(POS_SORCIER.x - 8, POS_SORCIER.y - 29 + bob, 16, 5), Color(0.9, 0.75, 0.25, a))
+		var gonfle := 1.0 + 0.28 * _charge * intensite_feel
+		var fremit := Vector2(sin(Time.get_ticks_msec() * 0.07) * 1.5 * _charge * intensite_feel, bob)
+		draw_circle(POS_SORCIER + Vector2(0, 21), 12, Color(0, 0, 0, 0.3 * a))
 		if _sorcier_forme:
-			draw_circle(POS_SORCIER + Vector2(0, 4 + bob), 22, Color(0.6, 0.3, 1.0, 0.12 * a))
+			draw_circle(POS_SORCIER + Vector2(0, bob), 26 + 8 * _charge, Color(0.6, 0.3, 1.0, (0.12 + 0.2 * _charge) * a))
+		draw_set_transform_matrix(Transform2D(0.0, POS_SORCIER + fremit) * _feel_sorcier.transformation(Vector2.ZERO).scaled_local(Vector2(gonfle, gonfle)))
+		draw_texture(IMAGE_SORCIER if _sorcier_forme else IMAGE_FAUX_ROI, Vector2(-16, -25), Color(1.0 + _charge * 0.5, 1.0 + _charge * 0.2, 1.0 + _charge * 0.5, a))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 	if _aldric_visible:
-		draw_rect(Rect2(150, 150, 14, 26), Color("2a5a3a"))
-		draw_circle(Vector2(157, 144), 6, Color("e0b080"))
-		draw_string(ThemeDB.fallback_font, Vector2(112, 140), "Chambellan Aldric", HORIZONTAL_ALIGNMENT_CENTER, 90, 9, Color("e0e0e0"))
+		draw_texture(IMAGE_ALDRIC, Vector2(141, 134))
+		draw_string(ThemeDB.fallback_font, Vector2(107, 130), "Chambellan Aldric", HORIZONTAL_ALIGNMENT_CENTER, 100, 9, Color("e0e0e0"))
 	# Galand
-	var visible_h := _invul <= 0.0 or int(_t * 16.0) % 2 == 0
+	var visible_h := _invul <= 0.0 or impact.flash_actif() or int(_t * 16.0) % 2 == 0
+	feel.dessiner_poussiere(self)
 	if visible_h:
-		draw_rect(Rect2(pos.x - 6, pos.y - 4, 12, 13), Color("3a6ea5"))
-		draw_circle(pos + Vector2(0, -8), 5, Color("f1c27d"))
+		_galand.dessiner(self, feel.transformation(pos), impact.modulation())
+	impact.dessiner(self)
 	for k in 3:
 		if _anneaux > float(k) / 3.0 * 0.99 and _anneaux > 0.0:
 			var ang := _t * 3.0 + float(k) * TAU / 3.0 + Time.get_ticks_msec() * 0.003
@@ -320,6 +433,7 @@ func _dessiner_danger(d: Dictionary) -> void:
 				draw_line(d["p0"], pos, Color(1, 0.3, 0.3, 0.25 if clignote else 0.1), 2.0)
 			else:
 				var p := _orbe_pos(d, _t)
+				draw_circle(p, 11, Color(0.75, 0.5, 1.0, 0.25))
 				draw_circle(p, 6, Color("c080ff"))
 				draw_circle(p, 3, Color.WHITE)
 		"zone":
@@ -342,7 +456,4 @@ func _dessiner_danger(d: Dictionary) -> void:
 
 func _dessiner_hud(ci: CanvasItem) -> void:
 	ci.draw_string(ThemeDB.fallback_font, Vector2(0, 352), "Flèches / ZQSD : se déplacer dans les 4 directions", HORIZONTAL_ALIGNMENT_CENTER, 640, 9, Color(1, 1, 1, 0.5))
-	var ratio := clampf(1.0 - temps_restant / duree_mj3, 0.0, 1.0)
-	ci.draw_string(ThemeDB.fallback_font, Vector2(430, 12), "Tenir bon", HORIZONTAL_ALIGNMENT_RIGHT, 200, 9, Color("d8d4c0"))
-	ci.draw_rect(Rect2(470, 16, 150, 6), Color(0.2, 0.2, 0.25))
-	ci.draw_rect(Rect2(470, 16, 150.0 * ratio, 6), Color("c080ff"))
+	dessiner_jauge(ci, 1.0 - temps_restant / duree_mj3, "TENIR BON !", Color("8a48d0"))
