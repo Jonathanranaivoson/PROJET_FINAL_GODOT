@@ -1,12 +1,13 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://bdbfn1ehhiqsi"]
 
-[ext_resource type="Script" path="res://scripts/mj3_trone.gd" id="1_6tuwa"]
-[ext_resource type="TileSet" path="res://assets/tuiles_ruines.tres" id="2_puq4d"]
-[ext_resource type="Texture2D" path="res://assets/Mini-jeu1/Decor/Objects.png" id="3_x7x3f"]
-[ext_resource type="Texture2D" path="res://assets/personnages/faux_roi.png" id="4_lhu2x"]
-[ext_resource type="Texture2D" path="res://assets/personnages/sorcier.png" id="5_udqjv"]
-[ext_resource type="Texture2D" path="res://assets/personnages/aldric.png" id="6_e0x0h"]
+[ext_resource type="Script" uid="uid://bvj0gvx35g5eu" path="res://scripts/mj3_trone.gd" id="1_6tuwa"]
+[ext_resource type="TileSet" uid="uid://hmfcl2tjf7vb" path="res://assets/tuiles_ruines.tres" id="2_puq4d"]
+[ext_resource type="Texture2D" uid="uid://bg6yww7ulb01q" path="res://assets/Mini-jeu1/Decor/Objects.png" id="3_x7x3f"]
+[ext_resource type="Texture2D" uid="uid://dacc7gnsjgjxh" path="res://assets/personnages/faux_roi.png" id="4_lhu2x"]
+[ext_resource type="Texture2D" uid="uid://dgeohebkujwx" path="res://assets/personnages/sorcier.png" id="5_udqjv"]
+[ext_resource type="Texture2D" uid="uid://3my0muxm3cvq" path="res://assets/personnages/aldric.png" id="6_e0x0h"]
 [ext_resource type="PackedScene" path="res://scenes/galand.tscn" id="7_08gok"]
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_eqj11"]
 atlas = ExtResource("3_x7x3f")
 region = Rect2(2, 132, 18, 54)
@@ -292,11 +293,12 @@ polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
 position = Vector2(320, 96)
 
 [node name="Ombre" type="Sprite2D" parent="Sorcier" unique_id=1141175738]
-position = Vector2(0, 21)
+position = Vector2(0, 15)
 scale = Vector2(0.4375, 0.196875)
 texture = SubResource("GradientTexture2D_mvgxt")
 
 [node name="Aura" type="Sprite2D" parent="Sorcier" unique_id=315124421]
+position = Vector2(1, -6)
 scale = Vector2(1.125, 1.125)
 texture = SubResource("GradientTexture2D_6vuxa")
 
@@ -304,17 +306,21 @@ texture = SubResource("GradientTexture2D_6vuxa")
 
 [node name="Roi" type="Sprite2D" parent="Sorcier/Corps" unique_id=1171024678]
 position = Vector2(0, -2)
+scale = Vector2(0.03, 0.03)
 texture = ExtResource("4_lhu2x")
 
 [node name="Sorcier" type="Sprite2D" parent="Sorcier/Corps" unique_id=1317694845]
 visible = false
 position = Vector2(0, -2)
+scale = Vector2(0.03, 0.03)
 texture = ExtResource("5_udqjv")
 
 [node name="Aldric" type="Node2D" parent="." unique_id=1515979132]
 position = Vector2(157, 157)
 
 [node name="Image" type="Sprite2D" parent="Aldric" unique_id=1955764919]
+position = Vector2(19.999998, -57.999996)
+scale = Vector2(0.03, 0.03)
 texture = ExtResource("6_e0x0h")
 
 [node name="Nom" type="Label" parent="Aldric" unique_id=1365220951]
@@ -322,8 +328,8 @@ offset_left = -50.0
 offset_top = -42.0
 offset_right = 91.0
 offset_bottom = -19.0
-theme_override_font_sizes/font_size = 9
 theme_override_colors/font_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
+theme_override_font_sizes/font_size = 9
 text = "Chambellan Aldric"
 horizontal_alignment = 1
 
