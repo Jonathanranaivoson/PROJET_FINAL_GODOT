@@ -2,10 +2,10 @@ extends Lieu
 
 
 const POSITIONS := {
-	"heart": Vector2(90, 290),
-	"foret": Vector2(190, 130),
-	"donjon": Vector2(370, 230),
-	"trone": Vector2(530, 90),
+	"heart": Vector2(45, 335),
+	"foret": Vector2(104, 197),
+	"donjon": Vector2(527, 285),
+	"trone": Vector2(550, 30),
 }
 const ETAPE_DU_LIEU := {
 	"foret": GameState.Etape.FORET,

@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://b05hwjexr62e4"]
+[gd_scene format=4 uid="uid://ceh1bc517ugd"]
 
 [ext_resource type="Script" uid="uid://di7ffqrgw2dau" path="res://scripts/carte.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
@@ -17697,7 +17697,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_llrf5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -17712,7 +17712,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_bxkhv")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
