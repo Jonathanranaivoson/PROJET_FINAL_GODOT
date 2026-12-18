@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c10b3y3bjcvtf"]
+[gd_scene format=3 uid="uid://bggoyp1fh4q1f"]
 
 [ext_resource type="Script" uid="uid://ct5o0yxff4ht8" path="res://scripts/epilogue.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dacc7gnsjgjxh" path="res://assets/personnages/faux_roi.png" id="2_rmmae"]
@@ -9,13 +9,16 @@
 script = ExtResource("1")
 
 [node name="faux_roi" type="Sprite2D" parent="." unique_id=264324213]
-position = Vector2(0, -1)
+position = Vector2(1.0000153, -2.000001)
 scale = Vector2(0.03, 0.03)
 texture = ExtResource("2_rmmae")
 
 [node name="trone" type="Sprite2D" parent="." unique_id=790286629]
+position = Vector2(333, 186)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("3_d2a4y")
 
 [node name="ligoté" type="Sprite2D" parent="." unique_id=718357169]
+position = Vector2(332, 84)
+scale = Vector2(0.05, 0.05)
 texture = ExtResource("4_wpldr")
