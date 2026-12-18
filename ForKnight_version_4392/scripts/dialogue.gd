@@ -1,10 +1,6 @@
 extends CanvasLayer
 ## Boîte de dialogue globale (autoload « Dialogue »).
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 188a9ffdbe3991ec2f1a04ff2b57a652d1ac5a1b
 signal dialogue_fini
 const FICHIER := "res://dialogues/dialogues.json"
 const PORTRAITS := {
