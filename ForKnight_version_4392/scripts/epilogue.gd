@@ -7,10 +7,12 @@ var _temps := 0.0
 var _fin_affichee := false
 var _libre := false
 var _fragment := false
+var _galand := GalandSprite.new()
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("0d0b17"))
+	Sons.musique("musique_epilogue")
 	_sequence()
 
 
@@ -47,15 +49,13 @@ func _draw() -> void:
 	for cx in [90.0, 190.0, 450.0, 550.0]:
 		draw_rect(Rect2(cx - 8, 110, 16, 150), Color("3b3956"))
 	# Le vrai roi (ligoté tant que la cérémonie n'a pas eu lieu)
-	draw_rect(Rect2(312, 100, 16, 26), Color("b8323f"))
-	draw_circle(Vector2(320, 94), 7, Color("f1c27d"))
-	draw_rect(Rect2(313, 84, 14, 4), Color("c9a23c"))
+	draw_texture(preload("res://assets/personnages/faux_roi.png"), Vector2(304, 80))
 	if not _fin_affichee and not GameState.a_drapeau("chevalier_nomme"):
 		draw_rect(Rect2(310, 106, 20, 3), Color("a08060"))
 		draw_rect(Rect2(310, 114, 20, 3), Color("a08060"))
 	# Galand à genoux
-	draw_rect(Rect2(314, 200, 12, 12), Color("3a6ea5"))
-	draw_circle(Vector2(320, 196), 5, Color("f1c27d"))
+	_galand.direction = "arriere"
+	_galand.dessiner(self, Transform2D(0.0, Vector2(320, 204)))
 	if _fragment or _fin_affichee:
 		var p := 0.5 + 0.5 * sin(_temps * 3.0)
 		draw_circle(Vector2(320, 206), 14.0, Color(0.5, 0.8, 1.0, 0.12 + 0.12 * p))

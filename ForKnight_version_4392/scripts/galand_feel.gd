@@ -5,7 +5,7 @@ extends RefCounted
 ## Étirement, inclinaison, tassement, balancement de course et poussière. Rien ici ne
 ## touche aux collisions ni aux règles : on peut tout régler sans changer la difficulté.
 ##
-## Usage (les pieds de Galand sont la position donnée + PIEDS) :
+## Usage (les pieds de Galand sont la position donnée + pieds) :
 ##   feel.maj(delta, vitesse_du_heros, avance)     à chaque image
 ##   feel.arriver() / feel.rebondir(Vector2.UP)    aux moments importants
 ##   feel.dessiner_poussiere(self)                 dans _draw(), avant Galand
@@ -16,7 +16,7 @@ extends RefCounted
 ## Avec un vrai sprite plus tard : sprite.transform = feel.transformation(position)
 
 ## Point d'appui : Galand s'écrase et s'incline autour de ses pieds.
-const PIEDS := Vector2(0, 9)
+var pieds := Vector2(0, 9)
 ## Ressort : plus RAIDEUR est grande, plus le retour est vif ; plus AMORTI est
 ## grand, moins il y a d'oscillations.
 const RAIDEUR := 600.0
@@ -86,7 +86,7 @@ func poussiere(position: Vector2, direction: Vector2, nombre := 5) -> void:
 	if intensite <= 0.0:
 		return
 	for i in nombre:
-		_grains.append({"p": position + PIEDS + Vector2(randf_range(-5, 5), randf_range(-2, 1)),
+		_grains.append({"p": position + pieds + Vector2(randf_range(-5, 5), randf_range(-2, 1)),
 				"v": direction * randf_range(15, 45) + Vector2(randf_range(-18, 18), randf_range(-10, 6)),
 				"r": randf_range(1.5, 3.2), "t": 0.0})
 
@@ -95,8 +95,8 @@ func transformation(position: Vector2) -> Transform2D:
 	var e := 1.0 + _etirement * intensite
 	var saut := absf(sin(_phase)) * 2.0 * _allure * intensite
 	var t := Transform2D(_angle * intensite, Vector2(1.0 / e, e), 0.0,
-			position + PIEDS + _decalage * intensite - Vector2(0, saut))
-	return t.translated_local(-PIEDS)
+			position + pieds + _decalage * intensite - Vector2(0, saut))
+	return t.translated_local(-pieds)
 
 
 ## origine : position du noeud qui dessine, si la poussière est en coordonnées du monde.

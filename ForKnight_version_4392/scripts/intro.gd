@@ -10,6 +10,7 @@ var _annonce_lancee := false
 
 func _ready() -> void:
 	super._ready()
+	Sons.musique("musique_village")
 	GameState.drapeau_pose.connect(_on_drapeau)
 	# Obstacles : maison du boulanger et fleuve.
 	ajouter_obstacle(Rect2(36, 36, 130, 70))

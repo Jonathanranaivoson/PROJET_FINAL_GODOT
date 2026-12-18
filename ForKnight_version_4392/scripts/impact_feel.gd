@@ -85,6 +85,13 @@ func teinte(c: Color) -> Color:
 	return c.lerp(_couleur_flash, 0.95 * minf(1.0, _flash / DUREE_FLASH * 2.0))
 
 
+## Même chose pour une image : à donner à « modulate » (plus lumineux que le blanc = flash).
+func modulation() -> Color:
+	var force := minf(1.0, _flash / DUREE_FLASH * 2.0)
+	var vif := Color(_couleur_flash.r * 5.0, _couleur_flash.g * 5.0, _couleur_flash.b * 5.0)
+	return Color.WHITE.lerp(vif, force)
+
+
 ## Position et échelle à donner à la scène. Le léger zoom évite de montrer les bords vides.
 func transformation_ecran(taille: Vector2) -> Transform2D:
 	var a := AMPLITUDE * _choc * _choc * tremblement
