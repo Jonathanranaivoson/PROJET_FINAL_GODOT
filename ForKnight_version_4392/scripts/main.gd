@@ -6,6 +6,7 @@ var _libre := false
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("0d0b17"))
+	$plan.show_behind_parent = true
 	_items = ["Nouvelle partie"]
 	if GameState.a_sauvegarde():
 		_items.append("Continuer")
@@ -46,20 +47,7 @@ func _valider() -> void:
 			get_tree().quit()
 
 func _draw() -> void:
-	var bandes := [Color("0f0d1e"), Color("16142e"), Color("1d1a40"), Color("262256"), Color("302b6a")]
-	for i in bandes.size():
-		draw_rect(Rect2(0, i * 52, 640, 53), bandes[i])
-	for i in 60:
-		var x := fposmod(i * 83.0, 640.0)
-		var y := fposmod(i * 47.0, 200.0)
-		var s := 0.5 + 0.5 * sin(_temps * 2.0 + i)
-		draw_rect(Rect2(x, y, 2 if i % 3 == 0 else 1, 2 if i % 3 == 0 else 1), Color(1, 1, 0.9, 0.3 + 0.7 * s))
-	draw_rect(Rect2(0, 250, 640, 110), Color("0f0d1e"))
-	draw_rect(Rect2(270, 190, 100, 70), Color("1a1830"))
-	for x in [270.0, 340.0]:
-		draw_rect(Rect2(x, 165, 30, 95), Color("1a1830"))
-		draw_rect(Rect2(x - 2, 160, 34, 8), Color("1a1830"))
-	draw_rect(Rect2(310, 225, 20, 35), Color("0d0b17"))
+	draw_rect(Rect2(0, 250, 640, 110), Color(0.05, 0.04, 0.1, 0.72))
 	var police := ThemeDB.fallback_font
 	var dec := sin(_temps * 1.6) * 2.0
 	draw_string(police, Vector2(2, 78 + dec + 2), "FOR KNIGHT", HORIZONTAL_ALIGNMENT_CENTER, 640, 44, Color("0d0b17"))
