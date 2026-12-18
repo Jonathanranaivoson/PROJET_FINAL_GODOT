@@ -30,6 +30,10 @@ func interagir() -> void:
 
 
 func _draw() -> void:
+	if has_node("Image"):
+		_dessiner_texte(nom_affiche, Vector2(0, 19))
+		_dessiner_invite()
+		return
 	if lumineux:
 		draw_circle(Vector2.ZERO, 14, Color(1.0, 0.95, 0.5, 0.18))
 		draw_circle(Vector2.ZERO, 8, Color(1.0, 0.95, 0.6, 0.35))
