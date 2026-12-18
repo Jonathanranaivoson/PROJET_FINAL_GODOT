@@ -1,12 +1,5 @@
 extends Lieu
-## Carte du royaume de Spade : écran-pivot du jeu (exigence du brief : « 3 lieux reliés
-## par une carte »).
-##
-## Galand marche sur la carte jusqu'à l'entrée d'un lieu et appuie sur E.
-##   - Heart (village)        : point de départ, sans épreuve ;
-##   - Forêt / Donjon / Trône : une épreuve chacune, ouvertes dans l'ordre.
-## Seul le lieu de l'étape courante (GameState.etape_actuelle) est ouvert ; les lieux
-## suivants sont verrouillés, les précédents sont marqués « réussi ».
+
 
 const POSITIONS := {
 	"heart": Vector2(90, 290),
@@ -26,11 +19,9 @@ const NOMS := {
 var _temps := 0.0
 var _pastilles: Dictionary = {}
 
-
-## Pastille cliquable d'un lieu de la carte (zone d'interaction + dessin).
 class PastilleLieu extends Interactif:
 	var cle := ""
-	var etat := "ouvert"   # ouvert | verrouille | reussi | village
+	var etat := "ouvert"   
 
 	func interagir() -> void:
 		active.emit()
@@ -67,14 +58,12 @@ class PastilleLieu extends Interactif:
 
 func _ready() -> void:
 	couleur_fond = Color("2c4a2a")
-	# Galand apparaît sur le lieu qu'il vient de quitter.
 	var depart := POSITIONS["heart"]
 	match GameState.etape_actuelle():
 		GameState.Etape.DONJON: depart = POSITIONS["foret"]
 		GameState.Etape.TRONE: depart = POSITIONS["donjon"]
 	$Depart.position = depart + Vector2(0, 34)
 	super._ready()
-	# Obstacles : lac et montagnes décoratives.
 	ajouter_obstacle(Rect2(250, 40, 90, 60))
 	ajouter_obstacle(Rect2(20, 150, 70, 60))
 	for cle in POSITIONS:
@@ -137,7 +126,6 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), Color("4a7a3a"))
 	for i in 70:
 		draw_rect(Rect2(fposmod(i * 89.0, 640.0), fposmod(i * 61.0, 360.0), 3, 2), Color("5a9048"))
-	# Chemin Heart -> Forêt -> Donjon -> Trône
 	var chemin := PackedVector2Array([POSITIONS["heart"], Vector2(120, 200), POSITIONS["foret"],
 			Vector2(270, 190), POSITIONS["donjon"], Vector2(470, 170), POSITIONS["trone"]])
 	draw_polyline(chemin, Color("c9a66b"), 10.0)
@@ -148,12 +136,10 @@ func _draw() -> void:
 	for k in 3:
 		var x := 22.0 + k * 22.0
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 210), Vector2(x + 16, 160), Vector2(x + 32, 210)]), Color("7a7488"))
-	# Forêt (arbres autour du lieu)
 	for d in [Vector2(-34, -18), Vector2(30, -22), Vector2(-26, 24), Vector2(36, 18)]:
 		var c: Vector2 = POSITIONS["foret"] + d
 		draw_circle(c, 13, Color("1f4a26"))
 		draw_circle(c + Vector2(3, -2), 8, Color("2a6a30"))
-	# Donjon (tour sombre)
 	var dj: Vector2 = POSITIONS["donjon"]
 	draw_rect(Rect2(dj.x - 30, dj.y - 22, 14, 26), Color("3a3848"))
 	draw_rect(Rect2(dj.x + 16, dj.y - 22, 14, 26), Color("3a3848"))
@@ -162,13 +148,12 @@ func _draw() -> void:
 	draw_rect(Rect2(ch.x - 34, ch.y - 30, 68, 20), Color("8a8aa0"))
 	draw_rect(Rect2(ch.x - 40, ch.y - 44, 14, 34), Color("9a9ab0"))
 	draw_rect(Rect2(ch.x + 26, ch.y - 44, 14, 34), Color("9a9ab0"))
-	# Village
+
 	var h: Vector2 = POSITIONS["heart"]
 	draw_rect(Rect2(h.x - 40, h.y - 24, 24, 16), Color("e8d6a8"))
 	draw_rect(Rect2(h.x - 42, h.y - 30, 28, 8), Color("b8323f"))
 	draw_rect(Rect2(h.x + 20, h.y - 20, 22, 14), Color("e8d6a8"))
 	draw_rect(Rect2(h.x + 18, h.y - 26, 26, 8), Color("b8323f"))
-	# Bandeau : prochaine épreuve
 	var police := ThemeDB.fallback_font
 	var etape := GameState.etape_actuelle()
 	var texte := "Rends-toi au lieu qui brille, puis appuie sur E"

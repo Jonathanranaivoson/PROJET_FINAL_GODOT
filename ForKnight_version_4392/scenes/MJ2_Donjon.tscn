@@ -1,22 +1,21 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://cr767lsvg0n5j"]
 
-[ext_resource type="Texture2D" path="res://assets/Mini-jeu2/torche_main.png" id="img_torche"]
-[ext_resource type="Material" path="res://assets/lumineux.tres" id="lumineux"]
-[ext_resource type="Script" path="res://scripts/mj2_donjon.gd" id="1_85c2f"]
-[ext_resource type="TileSet" path="res://assets/tuiles_ruines.tres" id="2_ivm40"]
-[ext_resource type="Texture2D" path="res://assets/Mini-jeu1/Decor/Objects.png" id="3_adilx"]
+[ext_resource type="Script" uid="uid://bnfvox0siupvd" path="res://scripts/mj2_donjon.gd" id="1_85c2f"]
+[ext_resource type="TileSet" uid="uid://hmfcl2tjf7vb" path="res://assets/tuiles_ruines.tres" id="2_ivm40"]
+[ext_resource type="Texture2D" uid="uid://bg6yww7ulb01q" path="res://assets/Mini-jeu1/Decor/Objects.png" id="3_adilx"]
 [ext_resource type="PackedScene" path="res://scenes/torche.tscn" id="4_5wb56"]
 [ext_resource type="PackedScene" path="res://scenes/galand.tscn" id="5_2kjig"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation2.png" id="31_wj7g5"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation3.png" id="32_5mwen"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation4.png" id="33_ouhrc"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation5.png" id="34_2vj00"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation6.png" id="35_j5w7w"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation7.png" id="36_85ccj"]
-[ext_resource type="Texture2D" path="res://assets/bouclier/bouclier_animation1.png" id="37_h2nvo"]
-
+[ext_resource type="Texture2D" uid="uid://wsejywunewbj" path="res://assets/bouclier/bouclier_animation2.png" id="31_wj7g5"]
+[ext_resource type="Texture2D" uid="uid://d0fkmrh6peku" path="res://assets/bouclier/bouclier_animation3.png" id="32_5mwen"]
+[ext_resource type="Texture2D" uid="uid://5fxoj0jbgqpd" path="res://assets/bouclier/bouclier_animation4.png" id="33_ouhrc"]
+[ext_resource type="Texture2D" uid="uid://bxnadp8qh7gq3" path="res://assets/bouclier/bouclier_animation5.png" id="34_2vj00"]
+[ext_resource type="Texture2D" uid="uid://c5yxnhe66eki" path="res://assets/bouclier/bouclier_animation6.png" id="35_j5w7w"]
+[ext_resource type="Texture2D" uid="uid://vgc47mk6358u" path="res://assets/bouclier/bouclier_animation7.png" id="36_85ccj"]
+[ext_resource type="Texture2D" uid="uid://cjn5v1kj0aow6" path="res://assets/bouclier/bouclier_animation1.png" id="37_h2nvo"]
 [ext_resource type="PackedScene" path="res://scenes/fleche.tscn" id="f_fleche"]
 [ext_resource type="PackedScene" path="res://scenes/pique.tscn" id="f_pique"]
+[ext_resource type="Texture2D" uid="uid://b4vnyvy0fpbty" path="res://assets/Mini-jeu2/torche_main.png" id="img_torche"]
+[ext_resource type="Material" path="res://assets/lumineux.tres" id="lumineux"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iej5y"]
 atlas = ExtResource("3_adilx")
@@ -155,6 +154,19 @@ region = Rect2(2, 498, 45, 44)
 atlas = ExtResource("3_adilx")
 region = Rect2(193, 438, 46, 50)
 
+[sub_resource type="Gradient" id="Gradient_lampe"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.8, 0.8, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_lampe"]
+gradient = SubResource("Gradient_lampe")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_ed308"]
 animations = [{
 "frames": [{
@@ -176,7 +188,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("36_85ccj")
 }],
-"loop": false,
+"loop": 0,
 "name": &"brise",
 "speed": 12.5
 }, {
@@ -184,23 +196,10 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("37_h2nvo")
 }],
-"loop": true,
+"loop": 1,
 "name": &"intact",
 "speed": 5.0
 }]
-
-[sub_resource type="Gradient" id="Gradient_lampe"]
-interpolation_mode = 2
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.8, 0.8, 1, 0, 0, 0, 1)
-
-[sub_resource type="GradientTexture2D" id="Texture_lampe"]
-gradient = SubResource("Gradient_lampe")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
 
 [node name="MJ2Donjon" type="Node2D" unique_id=514614342]
 script = ExtResource("1_85c2f")
@@ -208,7 +207,7 @@ id_mj = 2
 dialogue_avant = "instructeur_ysandre"
 dialogue_apres = "instructeur_ysandre_fin"
 
-[node name="Obscurite" type="CanvasModulate" parent="."]
+[node name="Obscurite" type="CanvasModulate" parent="." unique_id=1651841299]
 color = Color(0.07, 0.06, 0.14, 1)
 
 [node name="Monde" type="Node2D" parent="." unique_id=520767826]
@@ -515,8 +514,8 @@ texture = SubResource("AtlasTexture_oof4o")
 centered = false
 
 [node name="Cristal" type="Sprite2D" parent="Monde/Autel" unique_id=574626975]
-material = ExtResource("lumineux")
 modulate = Color(0.75, 0.75, 1.7, 1)
+material = ExtResource("lumineux")
 position = Vector2(-23, -58)
 texture = SubResource("AtlasTexture_fbgwr")
 centered = false
@@ -527,95 +526,95 @@ offset_left = -40.0
 offset_top = -82.0
 offset_right = 40.0
 offset_bottom = -59.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.9098039, 0.7607843, 0.3529412, 1)
+theme_override_font_sizes/font_size = 11
 text = "Autel"
 horizontal_alignment = 1
 
-[node name="Dangers" type="Node2D" parent="Monde"]
+[node name="Dangers" type="Node2D" parent="Monde" unique_id=1927376345]
 
-[node name="fleche1" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche1" parent="Monde/Dangers" unique_id=1473684222 instance=ExtResource("f_fleche")]
 position = Vector2(550, 112)
 
-[node name="fleche2" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche2" parent="Monde/Dangers" unique_id=296594138 instance=ExtResource("f_fleche")]
 position = Vector2(735, 112)
 
-[node name="fleche3" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche3" parent="Monde/Dangers" unique_id=1946104737 instance=ExtResource("f_fleche")]
 position = Vector2(916, 112)
 
-[node name="fleche4" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche4" parent="Monde/Dangers" unique_id=799411781 instance=ExtResource("f_fleche")]
 position = Vector2(916, 248)
 
-[node name="fleche5" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche5" parent="Monde/Dangers" unique_id=1051383289 instance=ExtResource("f_fleche")]
 position = Vector2(1094, 248)
 
-[node name="fleche6" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche6" parent="Monde/Dangers" unique_id=1358633314 instance=ExtResource("f_fleche")]
 position = Vector2(1094, 180)
 
-[node name="fleche7" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche7" parent="Monde/Dangers" unique_id=837206169 instance=ExtResource("f_fleche")]
 position = Vector2(1268, 248)
 
-[node name="fleche8" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche8" parent="Monde/Dangers" unique_id=1150355319 instance=ExtResource("f_fleche")]
 position = Vector2(1268, 180)
 
-[node name="fleche9" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche9" parent="Monde/Dangers" unique_id=1925447787 instance=ExtResource("f_fleche")]
 position = Vector2(1438, 112)
 
-[node name="pique1" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique1" parent="Monde/Dangers" unique_id=857066632 instance=ExtResource("f_pique")]
 position = Vector2(1438, 248)
 
-[node name="fleche10" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche10" parent="Monde/Dangers" unique_id=621294019 instance=ExtResource("f_fleche")]
 position = Vector2(1604, 180)
 
-[node name="pique2" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique2" parent="Monde/Dangers" unique_id=1114767584 instance=ExtResource("f_pique")]
 position = Vector2(1604, 248)
 
-[node name="fleche11" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche11" parent="Monde/Dangers" unique_id=2141210748 instance=ExtResource("f_fleche")]
 position = Vector2(1766, 248)
 
-[node name="pique3" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique3" parent="Monde/Dangers" unique_id=2132622462 instance=ExtResource("f_pique")]
 position = Vector2(1766, 180)
 
-[node name="fleche12" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche12" parent="Monde/Dangers" unique_id=1069027038 instance=ExtResource("f_fleche")]
 position = Vector2(1925, 180)
 
-[node name="pique4" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique4" parent="Monde/Dangers" unique_id=122910238 instance=ExtResource("f_pique")]
 position = Vector2(1925, 248)
 
-[node name="fleche13" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche13" parent="Monde/Dangers" unique_id=1574424822 instance=ExtResource("f_fleche")]
 position = Vector2(2080, 112)
 
-[node name="fleche14" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche14" parent="Monde/Dangers" unique_id=2044140802 instance=ExtResource("f_fleche")]
 position = Vector2(2080, 248)
 
-[node name="pique5" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique5" parent="Monde/Dangers" unique_id=1137736562 instance=ExtResource("f_pique")]
 position = Vector2(2231, 112)
 
-[node name="pique6" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique6" parent="Monde/Dangers" unique_id=1980766384 instance=ExtResource("f_pique")]
 position = Vector2(2231, 180)
 
-[node name="fleche15" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche15" parent="Monde/Dangers" unique_id=1419619252 instance=ExtResource("f_fleche")]
 position = Vector2(2379, 112)
 
-[node name="pique7" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique7" parent="Monde/Dangers" unique_id=1807767872 instance=ExtResource("f_pique")]
 position = Vector2(2379, 180)
 
-[node name="fleche16" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche16" parent="Monde/Dangers" unique_id=1650637645 instance=ExtResource("f_fleche")]
 position = Vector2(2522, 112)
 
-[node name="pique8" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique8" parent="Monde/Dangers" unique_id=1593113833 instance=ExtResource("f_pique")]
 position = Vector2(2522, 180)
 
-[node name="fleche17" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche17" parent="Monde/Dangers" unique_id=254505350 instance=ExtResource("f_fleche")]
 position = Vector2(2662, 112)
 
-[node name="pique9" parent="Monde/Dangers" instance=ExtResource("f_pique")]
+[node name="pique9" parent="Monde/Dangers" unique_id=1938600965 instance=ExtResource("f_pique")]
 position = Vector2(2662, 180)
 
-[node name="fleche18" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche18" parent="Monde/Dangers" unique_id=1903019599 instance=ExtResource("f_fleche")]
 position = Vector2(2799, 112)
 
-[node name="fleche19" parent="Monde/Dangers" instance=ExtResource("f_fleche")]
+[node name="fleche19" parent="Monde/Dangers" unique_id=2138142660 instance=ExtResource("f_fleche")]
 position = Vector2(2799, 180)
 
 [node name="Poussiere" type="Node2D" parent="." unique_id=901021630]
@@ -623,19 +622,19 @@ position = Vector2(2799, 180)
 [node name="Galand" parent="." unique_id=824370891 instance=ExtResource("5_2kjig")]
 position = Vector2(90, 180)
 
-[node name="Lampe" type="PointLight2D" parent="Galand"]
+[node name="Lampe" type="PointLight2D" parent="Galand" unique_id=1270425139]
 position = Vector2(12, -8)
 color = Color(1, 0.88, 0.68, 1)
 energy = 1.25
 texture = SubResource("Texture_lampe")
 texture_scale = 1.15
 
-[node name="Torche" type="Sprite2D" parent="Galand"]
+[node name="Torche" type="Sprite2D" parent="Galand" unique_id=287587622]
 material = ExtResource("lumineux")
 position = Vector2(12, -8)
 texture = ExtResource("img_torche")
 
-[node name="Etincelles" type="CPUParticles2D" parent="Galand/Torche"]
+[node name="Etincelles" type="CPUParticles2D" parent="Galand/Torche" unique_id=44606284]
 material = ExtResource("lumineux")
 position = Vector2(4, -8)
 amount = 6
@@ -652,8 +651,8 @@ scale_amount_max = 1.6
 color = Color(1, 0.65, 0.25, 0.9)
 
 [node name="Bouclier" type="AnimatedSprite2D" parent="." unique_id=1146299404]
-material = ExtResource("lumineux")
 modulate = Color(0.75, 0.92, 1, 0.85)
+material = ExtResource("lumineux")
 position = Vector2(90, 175)
 scale = Vector2(1.44, 1.44)
 sprite_frames = SubResource("SpriteFrames_ed308")

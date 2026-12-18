@@ -1,11 +1,4 @@
 extends Lieu
-## Intro : le village de Heart et le bord du fleuve (vue de haut, exploration libre).
-##
-## Déroulement : parler au père (légende, escrime) -> il envoie Galand puiser de l'eau
-## à la rivière -> près du buisson, une petite lueur apparaît et le dialogue avec la fée
-## démarre tout seul -> annonce royale -> drapeau intro_faite + sauvegarde -> Carte.
-## Les drapeaux internes pere_vu et fee_vue ne font pas partie des 9 drapeaux du contrat.
-
 const POSITION_BUISSON := Vector2(478, 180)
 const DISTANCE_LUEUR := 60.0
 
@@ -13,14 +6,11 @@ var _annonce_lancee := false
 var _fee_declenchee := false
 var _label_objectif: Label
 
-
 func _ready() -> void:
 	super._ready()
 	GameState.drapeau_pose.connect(_on_drapeau)
-	# Obstacles : maison du boulanger et fleuve.
 	ajouter_obstacle(Rect2(36, 36, 130, 70))
 	ajouter_obstacle(Rect2(500, 0, 140, 360))
-	# La fée reste cachée jusqu'à ce que Galand arrive près du buisson.
 	var fee: Pnj = $Fee
 	fee.visible = false
 	fee.monitoring = false
@@ -47,7 +37,6 @@ func _creer_objectif() -> void:
 	_label_objectif.add_theme_color_override("font_color", Color("e8dcb0"))
 	couche.add_child(_label_objectif)
 
-
 func _maj_objectif(_nom: String) -> void:
 	if GameState.a_drapeau("fee_vue"):
 		_label_objectif.text = ""
@@ -55,7 +44,6 @@ func _maj_objectif(_nom: String) -> void:
 		_label_objectif.text = "Objectif : puiser de l'eau à la rivière, près du buisson"
 	else:
 		_label_objectif.text = "Parle à ton père (E)"
-
 
 func _process(_delta: float) -> void:
 	if _fee_declenchee or not GameState.a_drapeau("pere_vu"):
@@ -67,8 +55,6 @@ func _process(_delta: float) -> void:
 		_fee_declenchee = true
 		_rencontre_fee(joueur)
 
-
-## Galand arrive près du buisson : la lueur apparaît, puis le dialogue de la fée démarre.
 func _rencontre_fee(joueur: Node) -> void:
 	joueur.set_physics_process(false)
 	joueur.velocity = Vector2.ZERO
@@ -81,26 +67,22 @@ func _rencontre_fee(joueur: Node) -> void:
 	await tween.finished
 	await get_tree().create_timer(0.5).timeout
 	joueur.set_physics_process(true)
-	await Dialogue.jouer("fee_buisson")       # pose fee_vue -> annonce royale
+	await Dialogue.jouer("fee_buisson")       
 	fee.visible = false
-
 
 func _on_drapeau(nom: String) -> void:
 	if nom == "fee_vue" and not _annonce_lancee:
 		_annonce_lancee = true
 		_enchainer_annonce()
 
-
 func _enchainer_annonce() -> void:
 	while Dialogue.actif:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.6).timeout
-	await Dialogue.jouer("annonce_royale")     # pose intro_faite et sauvegarde
-	GameState.aller_etape_actuelle()           # -> MJ1 Forêt
-
+	await Dialogue.jouer("annonce_royale")     
+	GameState.aller_etape_actuelle()           
 
 func _draw() -> void:
-	# Herbe, chemin, fleuve
 	draw_rect(Rect2(0, 0, 640, 360), Color("4a8a38"))
 	for i in 60:
 		var x := fposmod(i * 97.0, 500.0)
@@ -112,15 +94,12 @@ func _draw() -> void:
 	draw_rect(Rect2(494, 0, 8, 360), Color("8a7a4a"))
 	for i in 12:
 		draw_rect(Rect2(520 + fposmod(i * 37.0, 100.0), fposmod(i * 71.0, 340.0), 18, 2), Color("6aa8e0"))
-	# Boulangerie
 	draw_rect(Rect2(36, 36, 130, 70), Color("e8d6a8"))
 	draw_rect(Rect2(30, 28, 142, 22), Color("b8323f"))
 	draw_rect(Rect2(88, 74, 22, 32), Color("5e3a20"))
 	draw_string(ThemeDB.fallback_font, Vector2(36, 64), "Boulangerie", HORIZONTAL_ALIGNMENT_CENTER, 130, 10, Color("5e3a20"))
-	# Buisson de la fée
 	draw_circle(Vector2(478, 180), 16, Color("2a6a30"))
 	draw_circle(Vector2(488, 188), 12, Color("215a28"))
-	# Arbres
 	for p in [Vector2(40, 300), Vector2(90, 330), Vector2(230, 320), Vector2(300, 60), Vector2(420, 90), Vector2(380, 320)]:
 		draw_circle(p, 18, Color("1f4a26"))
 		draw_circle(p + Vector2(4, -3), 12, Color("2a6a30"))

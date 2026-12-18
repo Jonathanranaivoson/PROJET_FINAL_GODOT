@@ -1,10 +1,13 @@
 extends CanvasLayer
+<<<<<<< Updated upstream
 ## Boîte de dialogue globale (autoload « Dialogue »).
 
 
+=======
+>>>>>>> Stashed changes
 signal dialogue_fini
-
 const FICHIER := "res://dialogues/dialogues.json"
+<<<<<<< Updated upstream
 const PORTRAITS := {
 	"Galand": preload("res://assets/Dialogue icon/perso_principale.png"),
 	"Le père": preload("res://assets/Dialogue icon/Papa_boulanger.png"),
@@ -17,8 +20,9 @@ const PORTRAITS := {
 }
 
 ## Vrai pendant qu'un dialogue est affiché : le joueur ne peut pas bouger.
+=======
+>>>>>>> Stashed changes
 var actif := false
-## Pour les tests automatiques : passe les répliques sans appui de touche.
 var auto_avance := false
 
 var _donnees: Dictionary = {}
@@ -51,8 +55,6 @@ func existe(id: String) -> bool:
 func nombre_de_dialogues() -> int:
 	return _donnees.size()
 
-
-## Nombre total de répliques dans le fichier (le brief demande environ 60 lignes).
 func nombre_de_lignes() -> int:
 	var n := 0
 	for id in _donnees:
