@@ -41,6 +41,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	# Salle du trône
+	$faux_roi.visible = false
 	draw_rect(Rect2(0, 0, 640, 360), Color("231f36"))
 	draw_rect(Rect2(0, 0, 640, 70), Color("3b3956"))
 	draw_rect(Rect2(280, 70, 80, 290), Color("5a1f2b"))
@@ -49,7 +50,7 @@ func _draw() -> void:
 	for cx in [90.0, 190.0, 450.0, 550.0]:
 		draw_rect(Rect2(cx - 8, 110, 16, 150), Color("3b3956"))
 	# Le vrai roi (ligoté tant que la cérémonie n'a pas eu lieu)
-	draw_texture(preload("res://assets/personnages/faux_roi.png"), Vector2(304, 80))
+	draw_texture($faux_roi.texture, Vector2(304, 80))
 	if not _fin_affichee and not GameState.a_drapeau("chevalier_nomme"):
 		draw_rect(Rect2(310, 106, 20, 3), Color("a08060"))
 		draw_rect(Rect2(310, 114, 20, 3), Color("a08060"))
