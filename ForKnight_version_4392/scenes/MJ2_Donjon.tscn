@@ -203,6 +203,7 @@ animations = [{
 
 [node name="MJ2Donjon" type="Node2D" unique_id=514614342]
 script = ExtResource("1_85c2f")
+avertissement = 2.0
 id_mj = 2
 dialogue_avant = "instructeur_ysandre"
 dialogue_apres = "instructeur_ysandre_fin"
