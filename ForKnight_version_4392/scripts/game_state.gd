@@ -2,7 +2,10 @@ extends Node
 ## État global du jeu (autoload « GameState ») : machine à états, drapeaux, sauvegarde, touches.
 ##
 ## MACHINE À ÉTATS (linéaire) :
-##   Intro -> Forêt (MJ1) -> Donjon (MJ2) -> Salle du trône (MJ3) -> Épilogue -> Fin
+##   Intro -> [Carte] Forêt (MJ1) -> [Carte] Donjon (MJ2) -> [Carte] Salle du trône (MJ3)
+##   -> Épilogue -> Fin
+## La Carte est le pivot : on y revient après chaque épreuve réussie ; seul le lieu de
+## l'étape courante est ouvert, les autres sont verrouillés (ou déjà réussis).
 ## L'étape courante se déduit des drapeaux (voir etape_actuelle) : la sauvegarde ne
 ## stocke donc que les drapeaux et « Continuer » reprend toujours au bon endroit.
 
@@ -29,6 +32,8 @@ const SCENES := {
 }
 
 const SCENE_TITRE := "res://scenes/Main.tscn"
+## Carte du royaume : écran-pivot entre les trois épreuves (exigence du brief).
+const SCENE_CARTE := "res://scenes/Carte.tscn"
 
 ## Drapeaux : informations vrai/faux (les 9 du contrat + quelques drapeaux internes).
 var drapeaux: Dictionary = {}
@@ -93,7 +98,17 @@ func scene_etape_actuelle() -> String:
 
 
 ## Va à l'étape courante (appelée après chaque étape terminée, et par « Continuer »).
+## Quand la prochaine étape est une épreuve (Forêt, Donjon, Salle du trône), on passe
+## par la Carte : c'est elle qui lance l'épreuve quand le joueur s'y rend.
 func aller_etape_actuelle() -> void:
+	if etape_actuelle() in [Etape.FORET, Etape.DONJON, Etape.TRONE]:
+		Transition.aller_vers(SCENE_CARTE)
+	else:
+		Transition.aller_vers(scene_etape_actuelle())
+
+
+## Lance directement l'épreuve courante (appelée par la Carte).
+func aller_epreuve() -> void:
 	Transition.aller_vers(scene_etape_actuelle())
 
 
