@@ -1,10 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/lumineux.tres" id="lumineux"]
 [ext_resource type="Texture2D" path="res://assets/Mini-jeu2/piques.png" id="1_qdoq8"]
 
 [node name="pique" type="Node2D" unique_id=1426166832]
 
 [node name="Alerte" type="ColorRect" parent="." unique_id=1433689654]
+material = ExtResource("lumineux")
 visible = false
 offset_left = -16.0
 offset_top = -12.0

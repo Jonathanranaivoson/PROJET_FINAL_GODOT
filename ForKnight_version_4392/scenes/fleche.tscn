@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/lumineux.tres" id="lumineux"]
 [ext_resource type="Texture2D" path="res://assets/Mini-jeu2/fleche.png" id="1_jmeup"]
 
 [node name="fleche" type="Node2D" unique_id=2132936488]
@@ -8,6 +9,7 @@
 visible = false
 
 [node name="Bande" type="ColorRect" parent="Alerte" unique_id=2020727277]
+material = ExtResource("lumineux")
 offset_top = -10.0
 offset_right = 640.0
 offset_bottom = 10.0
@@ -15,6 +17,7 @@ mouse_filter = 2
 color = Color(1, 0.2, 0.2, 0.16)
 
 [node name="Signe" type="Label" parent="Alerte" unique_id=2103249642]
+material = ExtResource("lumineux")
 offset_left = 608.0
 offset_top = -15.0
 offset_right = 632.0
@@ -25,4 +28,5 @@ text = "!"
 horizontal_alignment = 1
 
 [node name="Image" type="Sprite2D" parent="." unique_id=2057204625]
+material = ExtResource("lumineux")
 texture = ExtResource("1_jmeup")

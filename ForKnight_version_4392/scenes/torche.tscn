@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/lumineux.tres" id="lumineux"]
+
 [sub_resource type="Gradient" id="Gradient_ows76"]
 colors = PackedColorArray(1, 0.6, 0.2, 0.34, 1, 0.6, 0.2, 0)
 
@@ -33,6 +35,7 @@ mouse_filter = 2
 color = Color(0.3529412, 0.22745098, 0.13333334, 1)
 
 [node name="Flamme" type="CPUParticles2D" parent="." unique_id=1560948406]
+material = ExtResource("lumineux")
 position = Vector2(0, -7)
 amount = 14
 lifetime = 0.55
