@@ -1192,7 +1192,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("9_sqvsc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"run_back",
 "speed": 5.0
 }, {
@@ -1221,7 +1221,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("17_xpb74")
 }],
-"loop": true,
+"loop": 1,
 "name": &"run_front",
 "speed": 5.0
 }, {
@@ -1250,7 +1250,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("25_k8icq")
 }],
-"loop": true,
+"loop": 1,
 "name": &"run_right",
 "speed": 5.0
 }]
